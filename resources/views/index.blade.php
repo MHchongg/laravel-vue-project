@@ -9,7 +9,7 @@
         <!-- Fonts -->
 
         <!-- Styles / Scripts -->
-        @vite(['resources/src/css/app.css', 'resources/src/app.ts'])
+        @vite(['resources/src/styles/app.scss', 'resources/src/app.ts'])
     </head>
     <body>
         <div id="app"></div>
