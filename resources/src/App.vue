@@ -1,6 +1,6 @@
 <template>
     <div>
-        <el-button type="primary" size="small" :icon="Search" round>
+        <el-button type="primary" size="small" :icon="Search" round @click="test">
             Hello
         </el-button>
 
@@ -12,8 +12,28 @@
 
 <script lang="ts" setup>
 import { Search } from "@element-plus/icons-vue";
+import request from "./utils/request";
+import { ElMessage } from "element-plus";
 
-console.log(import.meta.env.VITE_APP_NAME);
+interface TestResponse {
+    message: string,
+}
+
+const test = async () => {
+    try {
+        const data = await request.get<any, TestResponse>('/test');
+        ElMessage({
+            type: 'success',
+            message: data.message
+        });
+    }
+    catch (error: any) {
+        ElMessage({
+            type: 'error',
+            message: error.message
+        });
+    }
+}
 </script>
 
 <style lang="scss" scoped>
