@@ -21,10 +21,10 @@ interface TestResponse {
 
 const test = async () => {
     try {
-        const data = await request.get<any, TestResponse>('/test');
+        const response = await request.get<any, TestResponse>('/test');
         ElMessage({
             type: 'success',
-            message: data.message
+            message: response.message
         });
     }
     catch (error: any) {
