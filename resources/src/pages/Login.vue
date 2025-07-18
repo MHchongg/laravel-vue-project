@@ -19,7 +19,7 @@
                     </el-form-item>
 
                     <el-form-item>
-                        <el-button class="login-btn" type="primary" size="default">Login</el-button>
+                        <el-button :loading="loginLoading" class="login-btn" type="primary" size="default" @click="login">Login</el-button>
                     </el-form-item>
                 </el-form>
             </el-col>
@@ -30,12 +30,45 @@
 <script lang="ts" setup>
 
 import { User, Lock } from '@element-plus/icons-vue';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
+import useAuthStore from '@/store/modules/auth';
+import router from '@/router';
+import axios from 'axios';
+import { ElNotification } from 'element-plus';
+
+const authStore = useAuthStore();
+
+const loginLoading = ref(false);
 
 const loginForm = reactive({
     email: "",
     password: "",
 });
+
+const login = async () => {
+
+    loginLoading.value = true;
+
+    try {
+        await authStore.login(loginForm);
+        router.push({ name: 'Home' });
+    }
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            // Validation error
+            if (error.status === 422) {
+                ElNotification({
+                    type: 'error',
+                    message: error.response?.data.message ?? "Invalid input"
+                });
+            }
+        }
+        console.error(error);
+    }
+    finally {
+        loginLoading.value = false;
+    }
+}
 
 </script>
 

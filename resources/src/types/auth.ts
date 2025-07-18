@@ -7,3 +7,7 @@ export interface LoginResponse {
     message: string,
     token: string,
 }
+
+export interface AuthState {
+    token: string | null,
+}
