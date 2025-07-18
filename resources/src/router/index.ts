@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import Login from "@/pages/Login.vue";
 import Home from "@/pages/Home.vue";
 import NotFound from "@/components/NotFound.vue";
+import Layout from "@/components/Layout.vue";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -12,9 +13,9 @@ const router = createRouter({
             component: Login
         },
         {
-            name: 'Home',
+            name: 'Layout',
             path: '/',
-            component: Home
+            component: Layout
         },
         {
             path: '/:pathMatch(.*)*',

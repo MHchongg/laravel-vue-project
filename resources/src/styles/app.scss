@@ -180,3 +180,17 @@ pre {
     font-family: monospace, monospace;
     font-size: 1em;
 }
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: #001529;
+}
+
+::-webkit-scrollbar-thumb {
+    width: 10px;
+    background-color: yellowgreen;
+    border-radius: 10px;
+}

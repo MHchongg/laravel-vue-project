@@ -34,7 +34,7 @@ import { reactive, ref } from 'vue';
 import useAuthStore from '@/store/modules/auth';
 import router from '@/router';
 import axios from 'axios';
-import { ElNotification, FormInstance } from 'element-plus';
+import { ElNotification, FormInstance, FormRules } from 'element-plus';
 
 const authStore = useAuthStore();
 
@@ -47,7 +47,7 @@ const loginForm = reactive({
 
 const loginFormRef = ref<FormInstance>();
 
-const rules = {
+const rules: FormRules = {
   email: [
     { required: true, message: 'Please input your email', trigger: 'change' },
     { type: 'email', trigger: 'change' },
@@ -61,13 +61,17 @@ const rules = {
 const login = async () => {
     if (!loginFormRef.value) return;
 
-    await loginFormRef.value.validate(async (valid, fields) => {
+    await loginFormRef.value.validate(async (valid) => {
         if (valid) {
             loginLoading.value = true;
 
             try {
                 await authStore.login(loginForm);
                 router.push({ name: 'Home' });
+                ElNotification({
+                    type: 'success',
+                    message: 'Login successfully',
+                });
             }
             catch (error) {
                 if (axios.isAxiosError(error)) {
