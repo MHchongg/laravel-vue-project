@@ -4,17 +4,17 @@
             <el-col :span="12" :xs="0"></el-col>
 
             <el-col :span="12" :xs="24">
-                <el-form class="login-form">
+                <el-form class="login-form" :model="loginForm" :rules="rules" ref="loginFormRef">
                     <h1>Hello</h1>
                     <h2>
                         Welcome to Laravel Vue Project
                     </h2>
 
-                    <el-form-item>
+                    <el-form-item prop="email">
                         <el-input type="email" :prefix-icon="User" v-model="loginForm.email"></el-input>
                     </el-form-item>
 
-                    <el-form-item>
+                    <el-form-item prop="password">
                         <el-input type="password" :prefix-icon="Lock" show-password v-model="loginForm.password"></el-input>
                     </el-form-item>
 
@@ -34,7 +34,7 @@ import { reactive, ref } from 'vue';
 import useAuthStore from '@/store/modules/auth';
 import router from '@/router';
 import axios from 'axios';
-import { ElNotification } from 'element-plus';
+import { ElNotification, FormInstance } from 'element-plus';
 
 const authStore = useAuthStore();
 
@@ -45,29 +45,46 @@ const loginForm = reactive({
     password: "",
 });
 
+const loginFormRef = ref<FormInstance>();
+
+const rules = {
+  email: [
+    { required: true, message: 'Please input your email', trigger: 'change' },
+    { type: 'email', trigger: 'change' },
+  ],
+  password: [
+    { required: true, message: 'Please input your password', trigger: 'change' },
+    { min: 6, trigger: 'change' },
+  ]
+};
+
 const login = async () => {
+    if (!loginFormRef.value) return;
 
-    loginLoading.value = true;
+    await loginFormRef.value.validate(async (valid, fields) => {
+        if (valid) {
+            loginLoading.value = true;
 
-    try {
-        await authStore.login(loginForm);
-        router.push({ name: 'Home' });
-    }
-    catch (error) {
-        if (axios.isAxiosError(error)) {
-            // Validation error
-            if (error.status === 422) {
-                ElNotification({
-                    type: 'error',
-                    message: error.response?.data.message ?? "Invalid input"
-                });
+            try {
+                await authStore.login(loginForm);
+                router.push({ name: 'Home' });
+            }
+            catch (error) {
+                if (axios.isAxiosError(error)) {
+                    // Validation error
+                    if (error.status === 422) {
+                        ElNotification({
+                            type: 'error',
+                            message: error.response?.data.message ?? "Invalid input"
+                        });
+                    }
+                }
+            }
+            finally {
+                loginLoading.value = false;
             }
         }
-        console.error(error);
-    }
-    finally {
-        loginLoading.value = false;
-    }
+    });
 }
 
 </script>

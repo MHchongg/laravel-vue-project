@@ -7,17 +7,16 @@ const router = createRouter({
     history: createWebHistory(),
     routes: [
         {
-            name: 'login',
+            name: 'Login',
             path: '/login',
             component: Login
         },
         {
-            name: 'home',
+            name: 'Home',
             path: '/',
             component: Home
         },
         {
-            name: '404',
             path: '/:pathMatch(.*)*',
             component: NotFound
         }
