@@ -2,6 +2,12 @@
     <div class="layout-container">
         <div class="layout-slider">
             <Logo/>
+
+            <el-scrollbar class="scrollbar">
+                <el-menu background-color="#001529" text-color="white">
+                    <Menu :menuList="layoutRoute"></Menu>
+                </el-menu>
+            </el-scrollbar>
         </div>
 
         <div class="layout-tabbar">
@@ -9,7 +15,11 @@
         </div>
 
         <div class="layout-main">
-
+            <router-view v-slot="{ Component }">
+                <transition name="fade">
+                    <component :is="Component" />
+                </transition>
+            </router-view>
         </div>
     </div>
 </template>
@@ -17,6 +27,10 @@
 <script lang="ts" setup>
 
 import Logo from './Logo.vue';
+import Menu from './Menu.vue';
+import router from '@/router';
+
+const layoutRoute = router.options.routes.filter((route) => route.name === 'Layout' || route.name === 'Screen' || route.name === 'Acl' || route.name === 'Product');
 
 </script>
 
@@ -30,6 +44,15 @@ import Logo from './Logo.vue';
         width: $base-menu-width;
         height: 100vh;
         background: $base-menu-background;
+
+        .scrollbar {
+            width: 100%;
+            height: calc(100vh - $base-menu-logo-height);
+
+            .el-menu {
+                border-right: none;
+            }
+        }
     }
 
     .layout-tabbar {
@@ -51,6 +74,20 @@ import Logo from './Logo.vue';
         padding: 20px;
         overflow: auto;
     }
+}
+
+.fade-enter-from {
+    opacity: 0;
+    transform: scale(0);
+}
+
+.fade-enter-active {
+    transition: all .3s;
+}
+
+.fade-enter-to {
+    opacity: 1;
+    transform: scale(1);
 }
 
 </style>
