@@ -4,14 +4,14 @@
             <Logo/>
 
             <el-scrollbar class="scrollbar">
-                <el-menu background-color="#001529" text-color="white">
+                <el-menu background-color="#001529" text-color="white" :default-active="router.currentRoute.value.name">
                     <Menu :menuList="layoutRoute"></Menu>
                 </el-menu>
             </el-scrollbar>
         </div>
 
         <div class="layout-tabbar">
-
+            <Tabbar></Tabbar>
         </div>
 
         <div class="layout-main">
@@ -28,6 +28,7 @@
 
 import Logo from './Logo.vue';
 import Menu from './Menu.vue';
+import Tabbar from './Tabbar.vue';
 import router from '@/router';
 
 const layoutRoute = router.options.routes.filter((route) => route.name === 'Layout' || route.name === 'Screen' || route.name === 'Acl' || route.name === 'Product');
@@ -59,7 +60,6 @@ const layoutRoute = router.options.routes.filter((route) => route.name === 'Layo
         position: fixed;
         width: calc(100% - $base-menu-width);
         height: $base-tabbar-height;
-        background: yellowgreen;
         top: 0;
         left: $base-menu-width;
     }

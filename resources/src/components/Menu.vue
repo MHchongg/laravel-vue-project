@@ -1,19 +1,19 @@
 <template>
     <template v-for="(route, index) in menuList" :key="route.name">
         <el-menu-item v-if="!route.children" :index="route.name" @click="navigate">
+            <el-icon>
+                <component :is="route.meta?.icon" v-if="route.meta?.icon" />
+            </el-icon>
             <template #title>
-                <el-icon>
-                    <component :is="route.meta?.icon" v-if="route.meta?.icon" />
-                </el-icon>
                 <span>{{ route.meta?.title ?? route.name }}</span>
             </template>
         </el-menu-item>
 
         <el-menu-item v-if="route.children && route.children.length === 1" :index="route.children[0].name" @click="navigate">
+            <el-icon>
+                <component :is="route.children[0].meta?.icon" v-if="route.children[0].meta?.icon" />
+            </el-icon>
             <template #title>
-                <el-icon>
-                    <component :is="route.children[0].meta?.icon" v-if="route.children[0].meta?.icon" />
-                </el-icon>
                 <span>{{ route.children[0].meta?.title ?? route.children[0].name }}</span>
             </template>
         </el-menu-item>
