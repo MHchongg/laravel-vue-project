@@ -41,103 +41,107 @@ const router = createRouter({
                     meta: {
                         title: 'Home',
                         icon: HomeFilled,
+                        useLayout: true,
                     },
                 },
+                {
+                    name: 'Screen',
+                    path: 'screen',
+                    component: Screen,
+                    meta: {
+                        title: 'Statistic Screen',
+                        icon: Monitor,
+                        useLayout: false,
+                    }
+                },
+                {
+                    name: 'Acl',
+                    path: 'acl',
+                    redirect: { name: 'Acl-User' },
+                    meta: {
+                        title: 'Access Management',
+                        icon: Lock,
+                        useLayout: true,
+                    },
+                    children: [
+                        {
+                            name: 'Acl-User',
+                            path: 'user',
+                            component: User,
+                            meta: {
+                                title: 'User Management',
+                                icon: UserFilled,
+                            }
+                        },
+                        {
+                            name: 'Acl-Role',
+                            path: 'role',
+                            component: Role,
+                            meta: {
+                                title: 'Role Management',
+                                icon: Avatar,
+                            }
+                        },
+                        {
+                            name: 'Acl-Permission',
+                            path: 'permission',
+                            component: Permission,
+                            meta: {
+                                title: 'Permission Management',
+                                icon: Management,
+                            }
+                        },
+                    ]
+                },
+                {
+                    name: 'Product',
+                    path: 'product',
+                    redirect: { name: 'Product-Trademark' },
+                    meta: {
+                        title: 'Product Management',
+                        icon: GoodsFilled,
+                        useLayout: true,
+                    },
+                    children: [
+                        {
+                            name: 'Product-Trademark',
+                            path: 'trademark',
+                            component: Trademark,
+                            meta: {
+                                title: 'Trademark Management',
+                                icon: Shop,
+                            }
+                        },
+                        {
+                            name: 'Product-Attribute',
+                            path: 'attribute',
+                            component: Attribute,
+                            meta: {
+                                title: 'Attribute Management',
+                                icon: Help,
+                            }
+                        },
+                        {
+                            name: 'SPU',
+                            path: 'spu',
+                            component: SPUMng,
+                            meta: {
+                                title: 'SPU Management',
+                                icon: Coin,
+                            }
+                        },
+                        {
+                            name: 'SKU',
+                            path: 'sku',
+                            component: SKUMng,
+                            meta: {
+                                title: 'SKU Management',
+                                icon: TakeawayBox,
+                            }
+                        },
+                    ],
+                },
             ]
-        },
-        {
-            name: 'Screen',
-            path: '/screen',
-            component: Screen,
-            meta: {
-                title: 'Statistic Screen',
-                icon: Monitor,
-            }
-        },
-        {
-            name: 'Acl',
-            path: '/acl',
-            component: Layout,
-            meta: {
-                title: 'Access Management',
-                icon: Lock,
-            },
-            children: [
-                {
-                    name: 'Acl-User',
-                    path: 'user',
-                    component: User,
-                    meta: {
-                        title: 'User Management',
-                        icon: UserFilled,
-                    }
-                },
-                {
-                    name: 'Acl-Role',
-                    path: 'role',
-                    component: Role,
-                    meta: {
-                        title: 'Role Management',
-                        icon: Avatar,
-                    }
-                },
-                {
-                    name: 'Acl-Permission',
-                    path: 'permission',
-                    component: Permission,
-                    meta: {
-                        title: 'Permission Management',
-                        icon: Management,
-                    }
-                },
-            ]
-        },
-        {
-            name: 'Product',
-            path: '/product',
-            component: Layout,
-            meta: {
-                title: 'Product Management',
-                icon: GoodsFilled,
-            },
-            children: [
-                {
-                    name: 'Product-Trademark',
-                    path: 'trademark',
-                    component: Trademark,
-                    meta: {
-                        title: 'Trademark Management',
-                        icon: Shop,
-                    }
-                },
-                {
-                    name: 'Product-Attribute',
-                    path: 'attribute',
-                    component: Attribute,
-                    meta: {
-                        title: 'Attribute Management',
-                        icon: Help,
-                    }
-                },
-                {
-                    name: 'SPU',
-                    path: 'spu',
-                    component: SPUMng,
-                    meta: {
-                        title: 'SPU Management',
-                        icon: Coin,
-                    }
-                },
-                {
-                    name: 'SKU',
-                    path: 'sku',
-                    component: SKUMng,
-                    meta: {
-                        title: 'SKU Management',
-                        icon: TakeawayBox,
-                    }
-                },
-            ],
         },
         {
             path: '/:pathMatch(.*)*',

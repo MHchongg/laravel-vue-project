@@ -1,5 +1,5 @@
 <template>
-    <div class="layout-container">
+    <div v-if="router.currentRoute.value.meta?.useLayout" class="layout-container">
         <div class="layout-slider" :class="{'is-collapse': settingStore.isCollapse }">
             <Logo/>
 
@@ -22,6 +22,8 @@
             </router-view>
         </div>
     </div>
+
+    <router-view v-else />
 </template>
 
 <script lang="ts" setup>
@@ -34,7 +36,7 @@ import useSettingStore from '@/store/modules/setting';
 
 const settingStore = useSettingStore();
 
-const layoutRoute = router.options.routes.filter((route) => route.name === 'Layout' || route.name === 'Screen' || route.name === 'Acl' || route.name === 'Product');
+const layoutRoute = router.options.routes.find((route) => route.name === 'Layout')?.children || [];
 
 </script>
 
