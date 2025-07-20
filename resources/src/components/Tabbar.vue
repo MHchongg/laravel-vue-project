@@ -1,8 +1,8 @@
 <template>
     <div class="tabbar">
         <div class="tabbar-left">
-            <el-icon style="margin-right: 10px;">
-                <Expand/>
+            <el-icon style="margin-right: 10px; cursor: pointer;" @click="toggleTabbar">
+                <component :is="settingStore.isCollapse ? Fold : Expand"></component>
             </el-icon>
 
             <el-breadcrumb :separator-icon="ArrowRight">
@@ -39,7 +39,14 @@
 
 <script lang="ts" setup>
 
-import { Expand, ArrowRight, Refresh, FullScreen, Setting, ArrowDown } from '@element-plus/icons-vue';
+import { Expand, Fold, ArrowRight, Refresh, FullScreen, Setting, ArrowDown } from '@element-plus/icons-vue';
+import useSettingStore from '@/store/modules/setting';
+
+const settingStore = useSettingStore();
+
+const toggleTabbar = () => {
+    settingStore.isCollapse = !settingStore.isCollapse;
+}
 
 </script>
 
