@@ -6,14 +6,18 @@
             </el-icon>
 
             <el-breadcrumb :separator-icon="ArrowRight">
-                <el-breadcrumb-item>test</el-breadcrumb-item>
-                <el-breadcrumb-item>test2</el-breadcrumb-item>
+                <el-breadcrumb-item v-for="route in router.currentRoute.value.matched.slice(1)" :key="route.name" :to="{ name: route.name }">
+                    <el-icon v-if="route.meta.icon">
+                        <component :is="route.meta.icon"></component>
+                    </el-icon>
+                    <span style="margin: 0 3px;">{{ route.meta.title || route.name }}</span>
+                </el-breadcrumb-item>
             </el-breadcrumb>
         </div>
 
         <div class="tabbar-right">
-            <el-button size="small" :icon="Refresh" circle></el-button>
-            <el-button size="small" :icon="FullScreen" circle></el-button>
+            <el-button size="small" :icon="Refresh" circle @click="refresh"></el-button>
+            <el-button size="small" :icon="FullScreen" circle @click="toggleFullScreen"></el-button>
             <el-button size="small" :icon="Setting" circle></el-button>
 
             <img src="@/assets/images/logo.jpg" alt="avatar" style="width: 24px; height: 24px; margin: 0 10px;">
@@ -41,11 +45,21 @@
 
 import { Expand, Fold, ArrowRight, Refresh, FullScreen, Setting, ArrowDown } from '@element-plus/icons-vue';
 import useSettingStore from '@/store/modules/setting';
+import router from '@/router';
 
 const settingStore = useSettingStore();
 
 const toggleTabbar = () => {
     settingStore.isCollapse = !settingStore.isCollapse;
+}
+
+const refresh = () => {
+    settingStore.refresh = !settingStore.refresh;
+}
+
+const toggleFullScreen = () => {
+    const isFullScreen = document.fullscreenElement;
+    isFullScreen ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 }
 
 </script>

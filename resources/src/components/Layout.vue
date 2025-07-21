@@ -17,7 +17,7 @@
         <div class="layout-main" :class="{'is-collapse': settingStore.isCollapse }">
             <router-view v-slot="{ Component }">
                 <transition name="fade">
-                    <component :is="Component" />
+                    <component :is="Component" v-if="refreshFlag" />
                 </transition>
             </router-view>
         </div>
@@ -33,10 +33,20 @@ import Menu from './Menu.vue';
 import Tabbar from './Tabbar.vue';
 import router from '@/router';
 import useSettingStore from '@/store/modules/setting';
+import { ref, watch, nextTick } from 'vue';
 
 const settingStore = useSettingStore();
 
 const layoutRoute = router.options.routes.find((route) => route.name === 'Layout')?.children || [];
+
+const refreshFlag = ref(true);
+
+watch(() => settingStore.refresh, () => {
+    refreshFlag.value = false;
+    nextTick(() => {
+        refreshFlag.value = true;
+    });
+});
 
 </script>
 

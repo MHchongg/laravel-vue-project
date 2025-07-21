@@ -1,3 +1,4 @@
 export interface SettingState {
-    isCollapse: boolean
+    isCollapse: boolean,
+    refresh: boolean,
 }
