@@ -6,10 +6,9 @@ enum API {
     LOGOUT_URL = "/logout",
 };
 
-export const login = (data:LoginForm) => {
-    return request.post<LoginForm, LoginResponse>(API.LOGIN_URL, data);
-};
-
-export const logout = () => {
-    return request.post<any, LogoutResponse>(API.LOGOUT_URL);
+const authAPI = {
+    login: (data:LoginForm) => request.post<LoginForm, LoginResponse>(API.LOGIN_URL, data),
+    logout: () => request.post<any, LogoutResponse>(API.LOGOUT_URL),
 }
+
+export default authAPI;

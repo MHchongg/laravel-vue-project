@@ -1,8 +1,8 @@
 import { defineStore } from "pinia";
-import { login, logout } from "@/api/auth";
 import { LoginForm } from "@/types/auth";
-import { setToken, getToken, removeToken } from "@/utils/token";
+import { setToken, removeToken } from "@/utils/token";
 import { resetAllStores } from "@/utils/store";
+import authAPI from "@/api/auth";
 
 const useAuthStore = defineStore('auth', {
     state: () => ({
@@ -11,12 +11,12 @@ const useAuthStore = defineStore('auth', {
 
     actions: {
         async login(data: LoginForm) {
-            const response = await login(data);
+            const response = await authAPI.login(data);
             setToken(response.token);
         },
 
         async logout() {
-            await logout();
+            await authAPI.logout();
             resetAllStores();
             removeToken();
         }
