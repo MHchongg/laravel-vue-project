@@ -8,10 +8,6 @@ export interface LoginResponse {
     token: string,
 }
 
-export interface AuthState {
-    token: string | null,
-}
-
 export interface LogoutResponse {
     message: string,
 }
