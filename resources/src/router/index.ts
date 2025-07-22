@@ -12,6 +12,9 @@ import Trademark from "@/pages/Product/Trademark.vue";
 import Attribute from "@/pages/Product/Attribute.vue";
 import SPUMng from "@/pages/Product/SPUMng.vue";
 import SKUMng from "@/pages/Product/SKUMng.vue";
+import useUserStore from "@/store/modules/user";
+import axios from "axios";
+import { ElNotification } from "element-plus";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -141,7 +144,31 @@ const router = createRouter({
                         },
                     ],
                 },
-            ]
+            ],
+            beforeEnter: async (to, from, next) => {
+                const userStore = useUserStore();
+
+                try {
+                    await userStore.getUser();
+                    next();
+                }
+                catch (error) {
+                    if (axios.isAxiosError(error)) {
+                        ElNotification({
+                            type: 'error',
+                            message: error.response?.data?.message || 'Failed to get user info'
+                        });
+                    }
+                    else {
+                        ElNotification({
+                            type: 'error',
+                            message: 'Unexpected error occurred',
+                        });
+                    }
+
+                    next({ name: 'Login' });
+                }
+            }
         },
         {
             path: '/:pathMatch(.*)*',

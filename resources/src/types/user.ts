@@ -1,8 +1,12 @@
 export interface User {
-    id: number,
+    id: number | null,
     email: string,
     name: string,
-    created_at?: Date,
+    created_at?: Date | null,
+}
+
+export interface UserState {
+    user: User,
 }
 
 export interface GetUserResponse {

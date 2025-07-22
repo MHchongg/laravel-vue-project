@@ -20,11 +20,11 @@
             <el-button size="small" :icon="FullScreen" circle @click="toggleFullScreen"></el-button>
             <el-button size="small" :icon="Setting" circle></el-button>
 
-            <img src="@/assets/images/logo.jpg" alt="avatar" style="width: 24px; height: 24px; margin: 0 10px;">
+            <img src="@/assets/images/logo.jpg" alt="avatar" style="width: 24px; height: 24px; margin: 0 10px; border-radius: 50%;">
 
             <el-dropdown>
                 <span class="el-dropdown-link">
-                    Admin
+                    {{ userStore.user.name }}
                     <el-icon class="el-icon--right">
                         <ArrowDown/>
                     </el-icon>
@@ -45,9 +45,11 @@
 
 import { Expand, Fold, ArrowRight, Refresh, FullScreen, Setting, ArrowDown } from '@element-plus/icons-vue';
 import useSettingStore from '@/store/modules/setting';
+import useUserStore from '@/store/modules/user';
 import router from '@/router';
 
 const settingStore = useSettingStore();
+const userStore = useUserStore();
 
 const toggleTabbar = () => {
     settingStore.isCollapse = !settingStore.isCollapse;
