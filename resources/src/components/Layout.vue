@@ -1,6 +1,6 @@
 <template>
     <div v-if="router.currentRoute.value.meta?.useLayout" class="layout-container">
-        <div class="layout-slider" :class="{'is-collapse': settingStore.isCollapse }">
+        <div class="layout-slider">
             <Logo/>
 
             <el-scrollbar class="scrollbar">
@@ -69,10 +69,6 @@ watch(() => settingStore.refresh, () => {
             .el-menu {
                 border-right: none;
             }
-        }
-
-        &.is-collapse {
-            width: $base-menu-min-width;
         }
     }
 

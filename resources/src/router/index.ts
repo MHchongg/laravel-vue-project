@@ -16,6 +16,7 @@ import useUserStore from "@/store/modules/user";
 import axios from "axios";
 import { ElNotification } from "element-plus";
 import nProgress from "nprogress";
+import { getToken } from "@/utils/token";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -26,6 +27,11 @@ const router = createRouter({
             component: Login,
             meta: {
                 title: 'Login',
+            },
+            beforeEnter: async (to, from, next) => {
+                const token = getToken();
+
+                token ? next({ name: 'Layout' }) : next();
             }
         },
         {
@@ -148,25 +154,31 @@ const router = createRouter({
             ],
             beforeEnter: async (to, from, next) => {
                 const userStore = useUserStore();
+                const token = getToken();
 
-                try {
-                    await userStore.getUser();
-                    next();
+                if (token) {
+                    try {
+                        await userStore.getUser();
+                        next();
+                    }
+                    catch (error) {
+                        if (axios.isAxiosError(error)) {
+                            ElNotification({
+                                type: 'error',
+                                message: error.response?.data?.message || 'Failed to get user info'
+                            });
+                        }
+                        else {
+                            ElNotification({
+                                type: 'error',
+                                message: 'Unexpected error occurred',
+                            });
+                        }
+
+                        next({ name: 'Login' });
+                    }
                 }
-                catch (error) {
-                    if (axios.isAxiosError(error)) {
-                        ElNotification({
-                            type: 'error',
-                            message: error.response?.data?.message || 'Failed to get user info'
-                        });
-                    }
-                    else {
-                        ElNotification({
-                            type: 'error',
-                            message: 'Unexpected error occurred',
-                        });
-                    }
-
+                else {
                     next({ name: 'Login' });
                 }
             }
@@ -188,6 +200,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
+    document.title = `Laravel Vue Porject - ${to.meta.title}`;
     nProgress.start();
     next();
 });

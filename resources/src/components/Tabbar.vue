@@ -81,7 +81,7 @@ const logout = async () => {
         }
     }
     finally {
-        router.push({ name: 'Login', query: { redirect: router.currentRoute.value.name as string } });
+        router.push({ name: 'Login' });
     }
 }
 
