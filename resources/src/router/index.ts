@@ -15,6 +15,7 @@ import SKUMng from "@/pages/Product/SKUMng.vue";
 import useUserStore from "@/store/modules/user";
 import axios from "axios";
 import { ElNotification } from "element-plus";
+import nProgress from "nprogress";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -184,6 +185,15 @@ const router = createRouter({
             top: 0,
         }
     }
+});
+
+router.beforeEach((to, from, next) => {
+    nProgress.start();
+    next();
+});
+
+router.afterEach((to, from) => {
+    nProgress.done();
 });
 
 export default router;
