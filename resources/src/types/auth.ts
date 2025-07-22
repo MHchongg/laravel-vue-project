@@ -11,3 +11,7 @@ export interface LoginResponse {
 export interface AuthState {
     token: string | null,
 }
+
+export interface LogoutResponse {
+    message: string,
+}

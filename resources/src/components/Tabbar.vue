@@ -31,7 +31,7 @@
                 </span>
                 <template #dropdown>
                     <el-dropdown-menu>
-                        <el-dropdown-item>
+                        <el-dropdown-item @click="logout">
                             Logout
                         </el-dropdown-item>
                     </el-dropdown-menu>
@@ -46,10 +46,14 @@
 import { Expand, Fold, ArrowRight, Refresh, FullScreen, Setting, ArrowDown } from '@element-plus/icons-vue';
 import useSettingStore from '@/store/modules/setting';
 import useUserStore from '@/store/modules/user';
+import useAuthStore from '@/store/modules/auth';
 import router from '@/router';
+import axios from 'axios';
+import { ElNotification } from 'element-plus';
 
 const settingStore = useSettingStore();
 const userStore = useUserStore();
+const authStore = useAuthStore();
 
 const toggleTabbar = () => {
     settingStore.isCollapse = !settingStore.isCollapse;
@@ -62,6 +66,23 @@ const refresh = () => {
 const toggleFullScreen = () => {
     const isFullScreen = document.fullscreenElement;
     isFullScreen ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+}
+
+const logout = async () => {
+    try {
+        await authStore.logout();
+    }
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            ElNotification({
+                type: 'error',
+                message: error.response?.data?.message || "Failed to logout. Redirect user to login"
+            });
+        }
+    }
+    finally {
+        router.push({ name: 'Login', query: { redirect: router.currentRoute.value.name as string } });
+    }
 }
 
 </script>
