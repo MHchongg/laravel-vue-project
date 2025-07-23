@@ -1,9 +1,9 @@
 export interface Trademark {
-    id: number,
+    id?: number,
     name: string,
     logo: string,
-    created_at: Date,
-    updated_at: Date,
+    created_at?: Date,
+    updated_at?: Date,
 }
 
 export interface GetTrademarkResponse {
@@ -12,4 +12,12 @@ export interface GetTrademarkResponse {
         records: Trademark[],
         total: number,
     }
+}
+
+export interface AddTrademarkResponse {
+    message: string,
+}
+
+export interface UpdateTrademarkResponse {
+    message: string,
 }

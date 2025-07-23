@@ -24,4 +24,36 @@ class TrademarkService implements TrademarkInterface
             ]
         ]);
     }
+
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required'],
+            'logo' => ['nullable', 'url']
+        ]);
+
+        Trademark::create([
+            'name' => $validated['name'],
+            'logo' => $validated['logo']
+        ]);
+
+        return response()->json([
+            'message' => 'Add a new trademark successfully',
+        ]);
+    }
+
+    public function update(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:trademark,id'],
+            'name' => ['required'],
+            'logo' => ['nullable', 'url']
+        ]);
+
+        Trademark::find($validated['id'])->update($validated);
+
+        return response()->json([
+            'message' => 'Update a trademark successfully',
+        ]);
+    }
 }

@@ -18,4 +18,14 @@ class TrademarkController extends Controller
     {
         return $this->trademarkService->get($request);
     }
+
+    public function store(Request $request)
+    {
+        return $this->trademarkService->store($request);
+    }
+
+    public function update(Request $request)
+    {
+        return $this->trademarkService->update($request);
+    }
 }

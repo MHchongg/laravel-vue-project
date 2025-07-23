@@ -22,6 +22,8 @@ Route::controller(UserController::class)->group(function() {
 Route::controller(TrademarkController::class)->group(function() {
     Route::middleware('auth:sanctum')->group(function() {
         Route::get('/trademark', 'get');
+        Route::post('/trademark/store', 'store');
+        Route::put('/trademark/update', 'update');
     });
 });
 
