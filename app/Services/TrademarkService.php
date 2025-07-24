@@ -56,4 +56,13 @@ class TrademarkService implements TrademarkInterface
             'message' => 'Update a trademark successfully',
         ]);
     }
+
+    public function delete(Trademark $trademark): JsonResponse
+    {
+        $trademark->delete();
+
+        return response()->json([
+            'message' => 'Delete trademark successfully'
+        ]);
+    }
 }

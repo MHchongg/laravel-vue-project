@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Contracts\TrademarkInterface;
+use App\Models\Trademark;
 use Illuminate\Http\Request;
 
 class TrademarkController extends Controller
@@ -27,5 +28,10 @@ class TrademarkController extends Controller
     public function update(Request $request)
     {
         return $this->trademarkService->update($request);
+    }
+
+    public function delete(Trademark $trademark)
+    {
+        return $this->trademarkService->delete($trademark);
     }
 }

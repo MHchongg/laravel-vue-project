@@ -21,3 +21,7 @@ export interface AddTrademarkResponse {
 export interface UpdateTrademarkResponse {
     message: string,
 }
+
+export interface DeleteTrademarkResponse {
+    message: string
+}

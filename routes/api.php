@@ -24,6 +24,7 @@ Route::controller(TrademarkController::class)->group(function() {
         Route::get('/trademark', 'get');
         Route::post('/trademark/store', 'store');
         Route::put('/trademark/update', 'update');
+        Route::delete('/trademark/delete/{trademark}', 'delete');
     });
 });
 

@@ -14,7 +14,12 @@
                 <el-table-column label="Operation">
                     <template #="{row}">
                         <el-button type="warning" size="small" :icon="EditPen" @click="editTrademark(row)" />
-                        <el-button type="danger" size="small" :icon="Delete" />
+
+                        <el-popconfirm :title="`Are you sure you want to delete ${row.name}`" width="250px" :icon="Delete" @confirm="deleteTrademark(row.id)">
+                            <template #reference>
+                                <el-button type="danger" size="small" :icon="Delete" />
+                            </template>
+                        </el-popconfirm>
                     </template>
                 </el-table-column>
             </el-table>
@@ -127,6 +132,33 @@ const editTrademark = async (trademark: Trademark) => {
     dialogFormVisible.value = true;
     await nextTick();
     Object.assign(trademarkDialogForm, trademark);
+}
+
+const deleteTrademark = async (id: number) => {
+    try {
+        const response = await tradeMarkAPI.deleteTradeMark(id);
+
+        ElMessage({
+            type: 'success',
+            message: response.message
+        });
+
+        getTrademark();
+    }
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            ElNotification({
+                type: 'error',
+                message: error.response?.data?.message
+            });
+        }
+        else {
+            ElNotification({
+                type: 'error',
+                message: 'Unexpected Error. - Delete Trademark'
+            });
+        }
+    }
 }
 
 const submitTrademarkForm = async () => {

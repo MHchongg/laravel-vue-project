@@ -2,6 +2,7 @@
 
 namespace App\Contracts;
 
+use App\Models\Trademark;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -28,4 +29,11 @@ interface TrademarkInterface
      * @return JsonResponse
      */
     public function update (Request $request): JsonResponse;
+
+    /**
+     * Delete a trademark
+     * @param \App\Models\Trademark $trademark
+     * @return JsonResponse
+     */
+    public function delete (Trademark $trademark): JsonResponse;
 }
