@@ -48,8 +48,7 @@ import useSettingStore from '@/store/modules/setting';
 import useUserStore from '@/store/modules/user';
 import useAuthStore from '@/store/modules/auth';
 import router from '@/router';
-import axios from 'axios';
-import { ElNotification } from 'element-plus';
+import notification from '@/utils/notification';
 
 const settingStore = useSettingStore();
 const userStore = useUserStore();
@@ -73,12 +72,7 @@ const logout = async () => {
         await authStore.logout();
     }
     catch (error) {
-        if (axios.isAxiosError(error)) {
-            ElNotification({
-                type: 'error',
-                message: error.response?.data?.message || "Failed to logout. Redirect user to login"
-            });
-        }
+        notification.error(error);
     }
     finally {
         router.push({ name: 'Login' });

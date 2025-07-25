@@ -71,20 +71,27 @@
                     </el-form-item>
                 </el-form>
 
-                <el-button type="primary" size="default" :icon="Plus" :disabled="!attributeFormData.name.trim()" @click="addAttrRow">Add</el-button>
+                <el-button type="primary" size="default" :icon="Plus" :disabled="!canAddNewAttributeValue" @click="attributeFormData.value.push('')">Add</el-button>
                 <el-button type="default" size="default" @click="changeScene(0)">Cancel</el-button>
 
                 <el-table border style="margin: 10px 0;" :data="attributeFormData.value">
                     <el-table-column width="80px" type="index" align="center" label="No"></el-table-column>
                     <el-table-column label="Attribute Name">
                         <template #="{row, $index}">
-                            <el-input placeholder="Please input new attribute value" v-model="attributeFormData.value[$index]"></el-input>
+                            <el-form-item :error="duplicatedValues.includes(row) ? 'Duplicated value' : ''">
+                                <el-input 
+                                    placeholder="Please input new attribute value" 
+                                    v-model="attributeFormData.value[$index]" 
+                                    size="small"
+                                >
+                                </el-input>
+                            </el-form-item>
                         </template>
                     </el-table-column>
                     <el-table-column label="Operation"></el-table-column>
                 </el-table>
 
-                <el-button type="primary" size="default" @click="saveAttribute">Save</el-button>
+                <el-button type="primary" size="default" @click="saveAttribute" :disabled="!canSubmitAttributeForm">Save</el-button>
                 <el-button type="default" size="default" @click="changeScene(0)">Cancel</el-button>
             </div>
         </el-card>
@@ -96,9 +103,9 @@
 import { Delete, Edit, Plus } from '@element-plus/icons-vue';
 import attributeAPI from '@/api/product/attribute';
 import { Attribute, Category } from '@/types/product/attribute';
-import { onMounted, reactive, ref } from 'vue';
-import axios from 'axios';
-import { ElMessage, ElNotification } from 'element-plus';
+import { onMounted, reactive, ref, watch } from 'vue';
+import { ElMessage } from 'element-plus';
+import notification from '@/utils/notification';
 
 const category1 = ref<Category[]>([]);
 const category2 = ref<Category[]>([]);
@@ -113,6 +120,9 @@ const attributeFormData = reactive<Attribute>({
     value: [],
     parent_id: null,
 });
+const duplicatedValues = ref<string[]>([]);
+const canAddNewAttributeValue = ref<boolean>(false);
+const canSubmitAttributeForm = ref<boolean>(false);
 
 const scene = ref<number>(0);
 
@@ -151,18 +161,7 @@ const getCategory = async (c: string) => {
         }
     }
     catch (error) {
-        if (axios.isAxiosError(error)) {
-            ElNotification({
-                type: 'error',
-                message: error.response?.data.message,
-            });
-        }
-        else {
-            ElNotification({
-                type: 'error',
-                message: 'Unexpected error - getCategory',
-            });
-        }
+        notification.error(error);
     }
 }
 
@@ -173,24 +172,9 @@ const getAttribute = async () => {
             attributes.value = response.data.attribute;
         }
         catch (error) {
-            if (axios.isAxiosError(error)) {
-                ElNotification({
-                    type: 'error',
-                    message: error.response?.data.message,
-                });
-            }
-            else {
-                ElNotification({
-                    type: 'error',
-                    message: 'Unexpected error - getCategory',
-                });
-            }
+            notification.error(error);
         }
     }
-}
-
-const addAttrRow = () => {
-    attributeFormData.value.push("");
 }
 
 const saveAttribute = async () => {
@@ -207,20 +191,31 @@ const saveAttribute = async () => {
         getAttribute();
     }
     catch (error) {
-        if (axios.isAxiosError(error)) {
-            ElNotification({
-                type: 'error',
-                message: error.response?.data.message,
-            });
-        }
-        else {
-            ElNotification({
-                type: 'error',
-                message: 'Unexpected error - getCategory',
-            });
-        }
+        notification.error(error);
     }
 }
+
+watch(() => [attributeFormData.value, attributeFormData.name], () => {
+    duplicatedValues.value = attributeFormData.value.filter((val, index, arr) => arr.indexOf(val) !== index);
+    const hasDuplicatedValues = duplicatedValues.value.length >= 1;
+    const isValidValue = attributeFormData.value.every(val => typeof val === 'string' && val.trim() !== '');
+    const hasAttributeName = attributeFormData.name.trim() !== "";
+    const hasAttributeValues = attributeFormData.value.length > 0;
+
+    canAddNewAttributeValue.value = !hasDuplicatedValues && isValidValue && hasAttributeName;
+    canSubmitAttributeForm.value = !hasDuplicatedValues && isValidValue && hasAttributeName && hasAttributeValues;
+
+    if (hasDuplicatedValues) {
+        ElMessage({
+            type: 'error',
+            message: 'Duplicated value',
+        });
+    }
+    else {
+        duplicatedValues.value = [];
+    }
+
+}, { deep: true });
 
 const changeScene = (sceneNum: number) => {
     scene.value = sceneNum;

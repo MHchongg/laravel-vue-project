@@ -61,9 +61,9 @@
 import { Plus, EditPen, Delete, UploadFilled } from "@element-plus/icons-vue";
 import { ref, onMounted, reactive, nextTick } from "vue";
 import tradeMarkAPI from "@/api/product/trademark";
-import axios from "axios";
-import { ElNotification, FormRules, FormInstance, FormItemInstance, ElMessage } from "element-plus";
+import { FormRules, FormInstance, FormItemInstance, ElMessage } from "element-plus";
 import { Trademark } from "@/types/product/trademark";
+import notification from "@/utils/notification";
 
 const pageNo = ref<number>(1);
 const pageLimit = ref<number>(3);
@@ -95,18 +95,7 @@ const getTrademark = async () => {
         trademarkArr.value = response.data.records;
     }
     catch (error) {
-        if (axios.isAxiosError(error)) {
-            ElNotification({
-                type: 'error',
-                message: error.response?.data?.message
-            });
-        }
-        else {
-            ElNotification({
-                type: 'error',
-                message: 'Unexpected Error. - get trademark'
-            });
-        }
+        notification.error(error);
     }
 }
 
@@ -146,18 +135,7 @@ const deleteTrademark = async (id: number) => {
         getTrademark();
     }
     catch (error) {
-        if (axios.isAxiosError(error)) {
-            ElNotification({
-                type: 'error',
-                message: error.response?.data?.message
-            });
-        }
-        else {
-            ElNotification({
-                type: 'error',
-                message: 'Unexpected Error. - Delete Trademark'
-            });
-        }
+        notification.error(error);
     }
 }
 
@@ -184,18 +162,7 @@ const submitTrademarkForm = async () => {
                 getTrademark();
             }
             catch (error) {
-                if (axios.isAxiosError(error)) {
-                    ElNotification({
-                        type: 'error',
-                        message: error.response?.data?.message
-                    });
-                }
-                else {
-                    ElNotification({
-                        type: 'error',
-                        message: 'Unexpected Error.'
-                    });
-                }
+                notification.error(error);
             }
         }
     });

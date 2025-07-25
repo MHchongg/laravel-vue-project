@@ -33,8 +33,8 @@ import { User, Lock } from '@element-plus/icons-vue';
 import { reactive, ref } from 'vue';
 import useAuthStore from '@/store/modules/auth';
 import router from '@/router';
-import axios from 'axios';
 import { ElNotification, FormInstance, FormRules } from 'element-plus';
+import notification from '@/utils/notification';
 
 const authStore = useAuthStore();
 
@@ -76,15 +76,7 @@ const login = async () => {
                 });
             }
             catch (error) {
-                if (axios.isAxiosError(error)) {
-                    // Validation error
-                    if (error.status === 422) {
-                        ElNotification({
-                            type: 'error',
-                            message: error.response?.data.message ?? "Invalid input"
-                        });
-                    }
-                }
+                notification.error(error);
             }
             finally {
                 loginLoading.value = false;

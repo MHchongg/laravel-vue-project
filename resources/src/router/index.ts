@@ -13,10 +13,9 @@ import Attribute from "@/pages/Product/Attribute.vue";
 import SPUMng from "@/pages/Product/SPUMng.vue";
 import SKUMng from "@/pages/Product/SKUMng.vue";
 import useUserStore from "@/store/modules/user";
-import axios from "axios";
-import { ElNotification } from "element-plus";
 import nProgress from "nprogress";
 import { getToken } from "@/utils/token";
+import notification from "@/utils/notification";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -162,18 +161,7 @@ const router = createRouter({
                         next();
                     }
                     catch (error) {
-                        if (axios.isAxiosError(error)) {
-                            ElNotification({
-                                type: 'error',
-                                message: error.response?.data?.message || 'Failed to get user info'
-                            });
-                        }
-                        else {
-                            ElNotification({
-                                type: 'error',
-                                message: 'Unexpected error occurred',
-                            });
-                        }
+                        notification.error(error);
 
                         next({ name: 'Login' });
                     }
