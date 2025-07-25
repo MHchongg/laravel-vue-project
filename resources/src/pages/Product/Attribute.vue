@@ -1,9 +1,9 @@
 <template>
     <div>
         <el-card>
-            <el-form :inline="true">
+            <el-form inline>
                 <el-form-item label="First level category">
-                    <el-select placeholder="Select" style="width: 200px" v-model="c1ID" @change="getCategory('c1')">
+                    <el-select placeholder="Select" style="width: 200px" v-model="c1ID" @change="getCategory('c1')" :disabled="scene === 1">
                         <el-option 
                             v-for="(c, index) in category1" 
                             :key="c.id" 
@@ -14,7 +14,7 @@
                 </el-form-item>
 
                 <el-form-item label="Second level category">
-                    <el-select placeholder="Select" style="width: 200px" v-model="c2ID" @change="getCategory('c2')">
+                    <el-select placeholder="Select" style="width: 200px" v-model="c2ID" @change="getCategory('c2')" :disabled="scene === 1">
                         <el-option 
                             v-for="(c, index) in category2" 
                             :key="c.id" 
@@ -25,7 +25,7 @@
                 </el-form-item>
 
                 <el-form-item label="Third level category">
-                    <el-select placeholder="Select" style="width: 200px" v-model="c3ID">
+                    <el-select placeholder="Select" style="width: 200px" v-model="c3ID" @change="getAttribute" :disabled="scene === 1">
                         <el-option 
                             v-for="(c, index) in category3" 
                             :key="c.id" 
@@ -38,27 +38,67 @@
         </el-card>
 
         <el-card style="margin: 10px 0"> 
-            <el-button type="primary" size="default" :icon="Plus" :disabled="!c3ID">Add attribute</el-button>
+            <div v-show="scene === 0">
+                <el-button type="primary" size="default" :icon="Plus" :disabled="!c3ID" @click="changeScene(1)">Add attribute</el-button>
 
-            <el-table style="margin: 10px 0;" border>
-                <el-table-column label="No" type="index" align="center" width="80px"></el-table-column>
-                <el-table-column label="Name" width="120px"></el-table-column>
-                <el-table-column label="Attributes"></el-table-column>
-                <el-table-column label="Operation" width="120px"></el-table-column>
-            </el-table>
+                <el-table style="margin: 10px 0;" border :data="attributes">
+                    <el-table-column label="No" type="index" align="center" width="80px"></el-table-column>
+                    <el-table-column label="Name" width="120px" prop="name"></el-table-column>
+                    <el-table-column label="Attributes">
+                        <template #="{row}">
+                            <el-tag style="margin: 5px" v-for="(item, index) in row.value" :key="item">
+                                {{ item }}
+                            </el-tag>
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="Operation" width="120px">
+                        <template #="{row}">
+                            <el-button type="primary" size="small" :icon="Edit"></el-button>
+                            <el-popconfirm :title="`Are you sure to delete ${row.name}?`" width="200px">
+                                <template #reference>
+                                    <el-button type="danger" size="small" :icon="Delete"></el-button>
+                                </template>
+                            </el-popconfirm>
+                        </template>
+                    </el-table-column>
+                </el-table>
+            </div>
+
+            <div v-show="scene === 1">
+                <el-form inline>
+                    <el-form-item label="Attribute Name">
+                        <el-input placeholder="Please input attribute name" v-model="attributeFormData.name"></el-input>
+                    </el-form-item>
+                </el-form>
+
+                <el-button type="primary" size="default" :icon="Plus" :disabled="!attributeFormData.name.trim()" @click="addAttrRow">Add</el-button>
+                <el-button type="default" size="default" @click="changeScene(0)">Cancel</el-button>
+
+                <el-table border style="margin: 10px 0;" :data="attributeFormData.value">
+                    <el-table-column width="80px" type="index" align="center" label="No"></el-table-column>
+                    <el-table-column label="Attribute Name">
+                        <template #="{row, $index}">
+                            <el-input placeholder="Please input new attribute value" v-model="attributeFormData.value[$index]"></el-input>
+                        </template>
+                    </el-table-column>
+                    <el-table-column label="Operation"></el-table-column>
+                </el-table>
+
+                <el-button type="primary" size="default" @click="saveAttribute">Save</el-button>
+                <el-button type="default" size="default" @click="changeScene(0)">Cancel</el-button>
+            </div>
         </el-card>
     </div>
 </template>
 
 <script lang="ts" setup>
 
-import { Plus } from '@element-plus/icons-vue';
-
+import { Delete, Edit, Plus } from '@element-plus/icons-vue';
 import attributeAPI from '@/api/product/attribute';
-import { Category } from '@/types/product/attribute';
-import { onMounted, ref } from 'vue';
+import { Attribute, Category } from '@/types/product/attribute';
+import { onMounted, reactive, ref } from 'vue';
 import axios from 'axios';
-import { ElNotification } from 'element-plus';
+import { ElMessage, ElNotification } from 'element-plus';
 
 const category1 = ref<Category[]>([]);
 const category2 = ref<Category[]>([]);
@@ -66,6 +106,15 @@ const category3 = ref<Category[]>([]);
 const c1ID = ref<number | null>(null);
 const c2ID = ref<number | null>(null);
 const c3ID = ref<number | null>(null);
+
+const attributes = ref<Attribute[]>([]);
+const attributeFormData = reactive<Attribute>({
+    name: "",
+    value: [],
+    parent_id: null,
+});
+
+const scene = ref<number>(0);
 
 const getCategory = async (c: string) => {
 
@@ -75,10 +124,12 @@ const getCategory = async (c: string) => {
             category2.value = [];
             c3ID.value = null;
             category3.value = [];
+            attributes.value = [];
             break;
         case 'c2':
             c3ID.value = null;
             category3.value = [];
+            attributes.value = [];
             break;
         default:
             break;
@@ -112,6 +163,75 @@ const getCategory = async (c: string) => {
                 message: 'Unexpected error - getCategory',
             });
         }
+    }
+}
+
+const getAttribute = async () => {
+    if (c3ID.value) {
+        try {
+            const response = await attributeAPI.getAttribute(c3ID.value);
+            attributes.value = response.data.attribute;
+        }
+        catch (error) {
+            if (axios.isAxiosError(error)) {
+                ElNotification({
+                    type: 'error',
+                    message: error.response?.data.message,
+                });
+            }
+            else {
+                ElNotification({
+                    type: 'error',
+                    message: 'Unexpected error - getCategory',
+                });
+            }
+        }
+    }
+}
+
+const addAttrRow = () => {
+    attributeFormData.value.push("");
+}
+
+const saveAttribute = async () => {
+    try {
+        const response = await attributeAPI.addAttribute(attributeFormData);
+
+        scene.value = 0;
+
+        ElMessage({
+            type: 'success',
+            message: response.message,
+        });
+
+        getAttribute();
+    }
+    catch (error) {
+        if (axios.isAxiosError(error)) {
+            ElNotification({
+                type: 'error',
+                message: error.response?.data.message,
+            });
+        }
+        else {
+            ElNotification({
+                type: 'error',
+                message: 'Unexpected error - getCategory',
+            });
+        }
+    }
+}
+
+const changeScene = (sceneNum: number) => {
+    scene.value = sceneNum;
+
+    if (scene.value === 1) {
+        Object.assign(attributeFormData, {
+            name: "",
+            value: [],
+            parent_id: null,
+        });
+        attributeFormData.parent_id = c3ID.value;
     }
 }
 

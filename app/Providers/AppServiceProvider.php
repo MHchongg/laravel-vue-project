@@ -2,10 +2,12 @@
 
 namespace App\Providers;
 
+use App\Contracts\AttributeInterface;
 use App\Contracts\AuthInterface;
 use App\Contracts\CategoryInterface;
 use App\Contracts\TrademarkInterface;
 use App\Contracts\UserInterface;
+use App\Services\AttributeService;
 use App\Services\AuthService;
 use App\Services\CategoryService;
 use App\Services\TrademarkService;
@@ -24,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(UserInterface::class, UserService::class);
         $this->app->bind(TrademarkInterface::class, TrademarkService::class);
         $this->app->bind(CategoryInterface::class, CategoryService::class);
+        $this->app->bind(AttributeInterface::class, AttributeService::class);
     }
 
     /**

@@ -40,4 +40,13 @@ class Category extends Model
     {
         return $this->hasMany(Category::class, 'parent_id');
     }
+
+    /**
+     * Return category's attributes
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Attribute, Category>
+     */
+    public function attributes()
+    {
+        return $this->hasMany(Attribute::class, 'parent_id');
+    }
 }

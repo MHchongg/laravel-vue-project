@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttributeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TrademarkController;
@@ -32,6 +33,15 @@ Route::controller(TrademarkController::class)->group(function() {
 Route::controller(CategoryController::class)->group(function() {
     Route::middleware('auth:sanctum')->group(function() {
         Route::get('/category', 'get');
+    });
+});
+
+Route::controller(AttributeController::class)->group(function() {
+    Route::middleware('auth:sanctum')->group(function() {
+        Route::get('/attribute', 'get');
+        Route::post('/attribute/store', 'store');
+        Route::put('/attribute/update', 'update');
+        Route::delete('/attribute/delete/{attribute}', 'delete');
     });
 });
 
