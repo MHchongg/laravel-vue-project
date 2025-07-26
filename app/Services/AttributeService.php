@@ -31,7 +31,7 @@ class AttributeService implements AttributeInterface
         $validated = $request->validate([
             'name' => ['required'],
             'value' => ['required', 'array'],
-            'value.*' => ['string'],
+            'value.*' => ['string', 'distinct'],
             'parent_id' => ['required', 'integer', 'exists:category,id']
         ]);
 
@@ -48,6 +48,19 @@ class AttributeService implements AttributeInterface
 
     public function update(Request $request): JsonResponse
     {
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:attribute,id'],
+            'name' => ['required'],
+            'value' => ['required', 'array'],
+            'value.*' => ['string', 'distinct'],
+            'parent_id' => ['required', 'integer', 'exists:category,id']
+        ]);
+
+        Attribute::find($validated['id'])->update([
+            'name' => $validated['name'],
+            'value' => $validated['value']
+        ]);
+
         return response()->json([
             'message' => 'Update attribute successfully',
         ]);

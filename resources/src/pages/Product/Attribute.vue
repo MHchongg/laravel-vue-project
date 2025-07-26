@@ -53,8 +53,8 @@
                     </el-table-column>
                     <el-table-column label="Operation" width="120px">
                         <template #="{row}">
-                            <el-button type="primary" size="small" :icon="Edit"></el-button>
-                            <el-popconfirm :title="`Are you sure to delete ${row.name}?`" width="200px">
+                            <el-button type="primary" size="small" :icon="Edit" @click="changeScene(1, row)"></el-button>
+                            <el-popconfirm :title="`Are you sure to delete ${row.name}?`" width="200px" @confirm="deleteAttribute(row.id)">
                                 <template #reference>
                                     <el-button type="danger" size="small" :icon="Delete"></el-button>
                                 </template>
@@ -88,7 +88,11 @@
                             </el-form-item>
                         </template>
                     </el-table-column>
-                    <el-table-column label="Operation"></el-table-column>
+                    <el-table-column label="Operation">
+                        <template #="{row}">
+                            <el-button type="danger" size="small" :icon="Delete" @click="removeAttributeValue(row)"></el-button>
+                        </template>
+                    </el-table-column>
                 </el-table>
 
                 <el-button type="primary" size="default" @click="saveAttribute" :disabled="!canSubmitAttributeForm">Save</el-button>
@@ -123,6 +127,7 @@ const attributeFormData = reactive<Attribute>({
 const duplicatedValues = ref<string[]>([]);
 const canAddNewAttributeValue = ref<boolean>(false);
 const canSubmitAttributeForm = ref<boolean>(false);
+const isAddNewAttribute = ref<boolean>(true);
 
 const scene = ref<number>(0);
 
@@ -177,17 +182,42 @@ const getAttribute = async () => {
     }
 }
 
-const saveAttribute = async () => {
-    try {
-        const response = await attributeAPI.addAttribute(attributeFormData);
+const removeAttributeValue = (value: string) => {
+    attributeFormData.value.splice(attributeFormData.value.indexOf(value), 1);
+}
 
-        scene.value = 0;
+const deleteAttribute = async (id: number) => {
+    try {
+        const response = await attributeAPI.deleteAttribute(id);
 
         ElMessage({
             type: 'success',
             message: response.message,
         });
 
+        getAttribute();
+    }
+    catch (error) {
+        notification.error(error);
+    }
+}
+
+const saveAttribute = async () => {
+    try {
+        let response;
+        if (isAddNewAttribute.value) {
+            response = await attributeAPI.addAttribute(attributeFormData);
+        }
+        else {
+            response = await attributeAPI.updateAttribute(attributeFormData);
+        }
+
+        ElMessage({
+            type: 'success',
+            message: response.message,
+        });
+
+        changeScene(0);
         getAttribute();
     }
     catch (error) {
@@ -217,15 +247,26 @@ watch(() => [attributeFormData.value, attributeFormData.name], () => {
 
 }, { deep: true });
 
-const changeScene = (sceneNum: number) => {
+const changeScene = (sceneNum: number, data?: Attribute) => {
     scene.value = sceneNum;
 
     if (scene.value === 1) {
-        Object.assign(attributeFormData, {
-            name: "",
-            value: [],
-            parent_id: null,
-        });
+        if (data) {
+            isAddNewAttribute.value = false;
+            Object.assign(attributeFormData, JSON.parse(JSON.stringify({
+                id: data.id,
+                name: data.name,
+                value: data.value,
+            })));
+        }
+        else {
+            isAddNewAttribute.value = true;
+            Object.assign(attributeFormData, {
+                name: "",
+                value: [],
+                parent_id: null,
+            });
+        }
         attributeFormData.parent_id = c3ID.value;
     }
 }
