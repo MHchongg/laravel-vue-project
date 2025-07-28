@@ -10,9 +10,16 @@ class UserService implements UserInterface
 {
     public function get(Request $request): JsonResponse
     {
+        $user = $request->user();
+
         return response()->json([
             'message' => 'Get user successfully',
-            'user' => $request->user()->only(['id', 'name', 'email', 'created_at'])
+            'user' => array_merge(
+                $user->only(['id', 'name', 'email', 'created_at', 'updated_at']),
+                [
+                    'roles' => $user->roles->map->only(['id', 'name'])
+                ]
+            ),
         ]);
     }
 }

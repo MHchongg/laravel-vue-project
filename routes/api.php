@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AclController;
 use App\Http\Controllers\AttributeController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
@@ -42,6 +43,12 @@ Route::controller(AttributeController::class)->group(function() {
         Route::post('/attribute/store', 'store');
         Route::put('/attribute/update', 'update');
         Route::delete('/attribute/delete/{attribute}', 'delete');
+    });
+});
+
+Route::controller(AclController::class)->group(function() {
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/acl/users', 'users');
     });
 });
 

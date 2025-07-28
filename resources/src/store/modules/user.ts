@@ -9,6 +9,8 @@ const useUserStore = defineStore('user', {
             name: "",
             email: "",
             created_at: null,
+            updated_at: null,
+            roles: [],
         }
     }),
 
