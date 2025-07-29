@@ -49,6 +49,8 @@ Route::controller(AttributeController::class)->group(function() {
 Route::controller(AclController::class)->group(function() {
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/acl/users', 'users');
+        Route::post('/acl/users/create', 'createUser');
+        Route::put('/acl/users/update', 'updateUser');
     });
 });
 

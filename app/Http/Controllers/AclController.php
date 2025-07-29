@@ -18,4 +18,14 @@ class AclController extends Controller
     {
         return $this->aclService->users($request);
     }
+
+    public function createUser(Request $request)
+    {
+        return $this->aclService->createUser($request);
+    }
+
+    public function updateUser(Request $request)
+    {
+        return $this->aclService->updateUser($request);
+    }
 }

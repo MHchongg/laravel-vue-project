@@ -7,3 +7,11 @@ export interface GetAllUsersResponse {
         total: number,
     }
 }
+
+export interface AddUserResponse {
+    message: string,
+}
+
+export interface UpdateUserResponse {
+    message: string,
+}

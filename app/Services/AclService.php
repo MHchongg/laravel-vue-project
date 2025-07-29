@@ -6,6 +6,8 @@ use App\Contracts\AclInterface;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AclService implements AclInterface
 {
@@ -32,6 +34,42 @@ class AclService implements AclInterface
                 'records' => $users->items(),
                 'total' => $users->total(),
             ]
+        ]);
+    }
+
+    public function createUser(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'min:5'],
+            'email' => ['required', 'email', 'unique:users,email']
+        ]);
+
+        User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['email'])
+        ]);
+
+        return response()->json([
+            'message' => 'Create new user successfully',
+        ]);
+    }
+
+    public function updateUser(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'exists:users,id'],
+            'name' => ['required', 'min:5'],
+            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore($request->id)]
+        ]);
+
+        User::find($validated['id'])->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+        ]);
+        
+        return response()->json([
+            'message' => 'Update user successfully',
         ]);
     }
 }

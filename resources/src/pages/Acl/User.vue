@@ -14,7 +14,7 @@
         </el-card>
 
         <el-card style="margin: 10px 0;">
-            <el-button type="primary" size="default">Add</el-button>
+            <el-button type="primary" size="default" @click="openDrawer(0)">Add</el-button>
             <el-button type="danger" size="default">Delete rows</el-button>
 
             <el-table style="margin: 10px 0;" border :data="users">
@@ -29,7 +29,7 @@
                 <el-table-column label="Operations" width="300px" align="center">
                     <template #="{row, $index}">
                         <el-button type="primary" size="small" :icon="Avatar">Assign Roles</el-button>
-                        <el-button type="primary" size="small" :icon="EditPen">Edit</el-button>
+                        <el-button type="primary" size="small" :icon="EditPen" @click="openDrawer(1, row)">Edit</el-button>
                         <el-button type="primary" size="small" :icon="DeleteFilled">Delete</el-button>
                     </template>
                 </el-table-column>
@@ -46,6 +46,30 @@
                 @size-change="getAllUsers"
             />
         </el-card>
+
+        <el-drawer v-model="userDrawer" @close="closeDrawer">
+            <template #header>
+                <h4>{{ userFormTitle }}</h4>
+            </template>
+
+            <template #default>
+                <el-form :model="userForm" :rules="userFormRules" ref="userFormRef">
+                    <el-form-item label="User Name" prop="name">
+                        <el-input placeholder="Please input user name" v-model="userForm.name"></el-input>
+                    </el-form-item>
+                    <el-form-item label="Email" prop="email">
+                        <el-input placeholder="Please input email" v-model="userForm.email"></el-input>
+                    </el-form-item>
+                </el-form>
+            </template>
+
+            <template #footer>
+                <div style="flex: auto;">
+                    <el-button @click="closeDrawer">Cancel</el-button>
+                    <el-button type="primary" @click="submitUserForm">Confirm</el-button>
+                </div>
+            </template>
+        </el-drawer>
     </div>
 </template>
 
@@ -55,14 +79,34 @@ import aclUserAPI from '@/api/acl/user';
 import { User, Role } from '@/types/user';
 import notification from '@/utils/notification';
 import { Avatar, DeleteFilled, EditPen } from '@element-plus/icons-vue';
-import { TableColumnCtx } from 'element-plus';
-import { ref, onMounted } from 'vue';
+import { ElMessage, FormInstance, FormRules, TableColumnCtx } from 'element-plus';
+import { ref, onMounted, reactive, nextTick } from 'vue';
 import dayjs from 'dayjs';
+import useUserStore from '@/store/modules/user';
 
 const pageNo = ref<number>(1);
 const pageSizes = ref<number>(5);
 const total = ref<number>(0);
 const users = ref<User[]>([]);
+const userDrawer = ref<boolean>(false);
+const userForm = reactive<User>({
+    id: null,
+    name: "",
+    email: "",
+});
+const userFormTitle = ref<string>('Add User');
+const isCreate = ref<boolean>(true);
+const userFormRules: FormRules = {
+    "name" : [
+        { required: true, trigger: 'change' },
+        { min: 5, trigger: 'change' },
+    ],
+    "email": [
+        { required: true, trigger: 'change' },
+        { type: 'email', trigger: 'change' },
+    ]
+};
+const userFormRef = ref<FormInstance>();
 
 const getAllUsers = async () => {
     try {
@@ -81,6 +125,73 @@ const roleColFormatter = (row: User, column: TableColumnCtx<User>, cellValue: Ro
 
 const dateColFormatter = (row: User, column: TableColumnCtx<User>, cellValue: string, index: number) => {
     return dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss');
+}
+
+const openDrawer = async (option: number, data?: User) => {
+    userDrawer.value = true;
+    await nextTick();
+    userFormRef.value?.clearValidate();
+
+    if (option === 0) {
+        isCreate.value = true;
+        userFormTitle.value = 'Add User';
+    }
+    else {
+        isCreate.value = false;
+        userFormTitle.value = 'Edit User';
+
+        Object.assign(userForm, data);
+    }
+}
+
+const closeDrawer = () => {
+    userDrawer.value = false;
+    Object.assign(userForm, {
+        id: null,
+        name: "",
+        email: "",
+    });
+}
+
+const submitUserForm = async () => {
+    await userFormRef.value?.validate(async (valid) => {
+        if (valid) {
+            try {
+                let response;
+                if (isCreate.value) {
+                    response = await aclUserAPI.addUser(userForm);
+                }
+                else {
+                    response = await aclUserAPI.updateUser(userForm);
+
+                    const userStore = useUserStore();
+
+                    if (userStore.user.id === userForm.id) {
+                        userStore.$patch({
+                            user: JSON.parse(JSON.stringify(userForm)),
+                        });
+                    }
+                }
+
+                userDrawer.value = false;
+                ElMessage({
+                    type: 'success',
+                    message: response.message,
+                });
+
+                Object.assign(userForm, {
+                    id: null,
+                    name: "",
+                    email: "",
+                });
+
+                getAllUsers();
+            }
+            catch (error) {
+                notification.error(error)
+            }
+        }
+    })
 }
 
 onMounted(async () => {

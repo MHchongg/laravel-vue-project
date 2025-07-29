@@ -14,4 +14,18 @@ interface AclInterface
      * @return JsonResponse
      */
     public function users (Request $request): JsonResponse;
+
+    /**
+     * Create a new user
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function createUser (Request $request): JsonResponse;
+
+    /**
+     * Update user.
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function updateUser (Request $request): JsonResponse;
 }
