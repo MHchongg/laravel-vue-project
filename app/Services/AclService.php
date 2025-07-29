@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Role;
 
 class AclService implements AclInterface
 {
@@ -70,6 +71,36 @@ class AclService implements AclInterface
         
         return response()->json([
             'message' => 'Update user successfully',
+        ]);
+    }
+
+    public function roles(Request $request): JsonResponse
+    {
+        $roles = Role::all(['id', 'name']);
+
+        return response()->json([
+            'message' => 'Get all roles successfully',
+            'data' => [
+                'roles' => $roles
+            ]
+        ]);
+    }
+
+    public function updateUserRole(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'roles' => ['present', 'array'],
+            'roles.*' => ['integer', 'exists:roles,id'],
+            'user_id' => ['required', 'integer', 'exists:users,id']
+        ]);
+
+        $user = User::findOrFail($validated['user_id']);
+        $roles = Role::whereIn('id', $validated['roles'])->get();
+
+        $user->syncRoles($roles);
+
+        return response()->json([
+            'message' => 'Update user role successfully',
         ]);
     }
 }

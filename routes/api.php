@@ -51,6 +51,8 @@ Route::controller(AclController::class)->group(function() {
         Route::get('/acl/users', 'users');
         Route::post('/acl/users/create', 'createUser');
         Route::put('/acl/users/update', 'updateUser');
+        Route::get('/acl/roles', 'roles');
+        Route::put('/acl/user/role/update', 'updateUserRole');
     });
 });
 

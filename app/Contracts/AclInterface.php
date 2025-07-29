@@ -28,4 +28,18 @@ interface AclInterface
      * @return JsonResponse
      */
     public function updateUser (Request $request): JsonResponse;
+
+    /**
+     * Get all roles.
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function roles (Request $request): JsonResponse;
+
+    /**
+     * Update an user's roles.
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function updateUserRole (Request $request): JsonResponse;
 }

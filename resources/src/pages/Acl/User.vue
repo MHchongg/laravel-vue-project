@@ -28,7 +28,7 @@
                 <el-table-column label="Updated At" align="center" prop="updated_at" :formatter="dateColFormatter" show-overflow-tooltip></el-table-column>
                 <el-table-column label="Operations" width="300px" align="center">
                     <template #="{row, $index}">
-                        <el-button type="primary" size="small" :icon="Avatar">Assign Roles</el-button>
+                        <el-button type="primary" size="small" :icon="Avatar" @click="openRoleDrawer(row)">Assign Roles</el-button>
                         <el-button type="primary" size="small" :icon="EditPen" @click="openDrawer(1, row)">Edit</el-button>
                         <el-button type="primary" size="small" :icon="DeleteFilled">Delete</el-button>
                     </template>
@@ -70,6 +70,40 @@
                 </div>
             </template>
         </el-drawer>
+
+        <el-drawer v-model="roleDrawer">
+            <template #header>
+                <h4>Assign Role</h4>
+            </template>
+
+            <template #default>
+                <el-form>
+                    <el-form-item label="User Name">
+                        <el-input v-model="userForm.name" disabled></el-input>
+                    </el-form-item>
+
+                    <el-form-item label="Role List">
+                        <el-checkbox 
+                            v-model="isCheckAll" 
+                            :indeterminate="isIndeterminate" 
+                            @change="handleCheckAllChange"
+                            style="width: 100%;"
+                        >
+                            Check All
+                        </el-checkbox>
+
+                        <el-checkbox-group v-model="checkedRoles" @change="handleCheckedRolesChange">
+                            <el-checkbox v-for="role in allRoles" :key="role.id" :label="role.name" :value="role.id">{{ role.name }}</el-checkbox>
+                        </el-checkbox-group>
+                    </el-form-item>
+                </el-form>
+            </template>
+
+            <template #footer>
+                <el-button @click="roleDrawer = false">Cancel</el-button>
+                <el-button type="primary" @click="confirmUpdateRole">Confirm</el-button>
+            </template>
+        </el-drawer>
     </div>
 </template>
 
@@ -80,9 +114,12 @@ import { User, Role } from '@/types/user';
 import notification from '@/utils/notification';
 import { Avatar, DeleteFilled, EditPen } from '@element-plus/icons-vue';
 import { ElMessage, FormInstance, FormRules, TableColumnCtx } from 'element-plus';
-import { ref, onMounted, reactive, nextTick } from 'vue';
+import { ref, onMounted, reactive, nextTick, toRaw } from 'vue';
 import dayjs from 'dayjs';
 import useUserStore from '@/store/modules/user';
+import aclRoleAPI from '@/api/acl/role';
+
+const userStore = useUserStore();
 
 const pageNo = ref<number>(1);
 const pageSizes = ref<number>(5);
@@ -108,6 +145,12 @@ const userFormRules: FormRules = {
 };
 const userFormRef = ref<FormInstance>();
 
+const roleDrawer = ref<boolean>(false);
+const isCheckAll = ref<boolean>(false);
+const isIndeterminate = ref<boolean>(false);
+const allRoles = ref<Role[]>([]);
+const checkedRoles = ref<number[]>([]);
+
 const getAllUsers = async () => {
     try {
         const response = await aclUserAPI.getAllUsers(pageNo.value, pageSizes.value);
@@ -116,6 +159,16 @@ const getAllUsers = async () => {
     }
     catch (error) {
         notification.error(error);
+    }
+}
+
+const getAllRoles = async () => {
+    try {
+        const response = await aclRoleAPI.getAllRoles();
+        allRoles.value = response.data.roles;
+    }
+    catch (error) {
+        notification.error(error)
     }
 }
 
@@ -164,11 +217,9 @@ const submitUserForm = async () => {
                 else {
                     response = await aclUserAPI.updateUser(userForm);
 
-                    const userStore = useUserStore();
-
                     if (userStore.user.id === userForm.id) {
                         userStore.$patch({
-                            user: JSON.parse(JSON.stringify(userForm)),
+                            user: structuredClone(toRaw(userForm)),
                         });
                     }
                 }
@@ -194,8 +245,50 @@ const submitUserForm = async () => {
     })
 }
 
+const openRoleDrawer = (data: User) => {
+    roleDrawer.value = true;
+    Object.assign(userForm, data);
+    checkedRoles.value = data.roles?.map(role => role.id!) ?? [];
+
+    handleCheckedRolesChange();
+}
+
+const handleCheckAllChange = (val: boolean) => {
+    checkedRoles.value = val ? allRoles.value.map(role => role.id!) : [];
+    isIndeterminate.value = false;
+}
+
+const handleCheckedRolesChange = () => {
+    const checkedCount = checkedRoles.value.length;
+    isCheckAll.value = checkedCount === allRoles.value.length;
+    isIndeterminate.value = checkedCount > 0 && checkedCount < allRoles.value.length;
+}
+
+const confirmUpdateRole = async () => {
+    try {
+        const response = await aclRoleAPI.updateRole({ roles: checkedRoles.value, user_id: userForm.id! });
+
+        ElMessage({
+            type: 'success',
+            message: response.message
+        });
+
+        getAllUsers();
+
+        if (userForm.id === userStore.user.id) {
+            userStore.getUser();
+        }
+
+        roleDrawer.value = false;
+    }
+    catch (error) {
+        notification.error(error);
+    }
+}
+
 onMounted(async () => {
     getAllUsers();
+    getAllRoles();
 });
 
 </script>

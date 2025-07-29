@@ -28,4 +28,14 @@ class AclController extends Controller
     {
         return $this->aclService->updateUser($request);
     }
+
+    public function roles(Request $request)
+    {
+        return $this->aclService->roles($request);
+    }
+
+    public function updateUserRole(Request $request)
+    {
+        return $this->aclService->updateUserRole($request);
+    }
 }
