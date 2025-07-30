@@ -15,10 +15,12 @@ class AclService implements AclInterface
     public function users(Request $request): JsonResponse
     {
         $limit = (int) $request->query('limit', 5);
+        $search = $request->query('name', '');
 
         $users = User::with(['roles:id,name'])
             ->select(['id', 'name', 'email', 'created_at', 'updated_at'])
             ->orderBy('id')
+            ->where('name', 'ILIKE', "%{$search}%")
             ->paginate($limit, ['*'], 'page')
             ->through(function ($user) {
                 return array_merge(

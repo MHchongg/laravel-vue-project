@@ -10,7 +10,7 @@ enum API {
 }
 
 const aclUserAPI = {
-    getAllUsers: (page: number, limit: number) => request.get<any, GetAllUsersResponse>(API.GETALLUSER_URL, { params: { page, limit } }),
+    getAllUsers: (page: number, limit: number, name: string) => request.get<any, GetAllUsersResponse>(API.GETALLUSER_URL, { params: { page, limit, name } }),
     addUser: (data: User) => request.post<User, AddUserResponse>(API.ADDUSER_URL, data),
     updateUser: (data: User) => request.put<User, UpdateUserResponse>(API.UPDATEUSER_URL, data),
     deleteUsers: (user_ids: number[]) => request.post<number[], DeleteUserResponse>(API.DELETEUSER_URL, { user_ids }),

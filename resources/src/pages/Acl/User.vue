@@ -3,12 +3,12 @@
         <el-card style="height: 80px;">
             <el-form inline class="user-form">
                 <el-form-item label="Username:">
-                    <el-input placeholder="Please input username"></el-input>
+                    <el-input placeholder="Please input username" v-model="searchNameQuery"></el-input>
                 </el-form-item>
 
                 <el-form-item>
-                    <el-button type="primary" size="default">Search</el-button>
-                    <el-button type="default" size="default">Reset</el-button>
+                    <el-button type="primary" size="default" :disabled="!searchNameQuery.trim()" @click="searchUser">Search</el-button>
+                    <el-button type="default" size="default" @click="resetSearch">Reset</el-button>
                 </el-form-item>
             </el-form>
         </el-card>
@@ -156,9 +156,11 @@ const isIndeterminate = ref<boolean>(false);
 const allRoles = ref<Role[]>([]);
 const checkedRoles = ref<number[]>([]);
 
+const searchNameQuery = ref<string>("");
+
 const getAllUsers = async () => {
     try {
-        const response = await aclUserAPI.getAllUsers(pageNo.value, pageSizes.value);
+        const response = await aclUserAPI.getAllUsers(pageNo.value, pageSizes.value, searchNameQuery.value);
         total.value = response.data.total;
         users.value = response.data.records;
     }
@@ -309,6 +311,15 @@ const confirmDeleteUser = async (ids: number[]) => {
 
 const selectUserChange = (value: User[]) => {
     selectedUserIDs.value = value.map(user => user.id!);
+}
+
+const searchUser = () => {
+    getAllUsers();
+}
+
+const resetSearch = () => {
+    searchNameQuery.value = '';
+    getAllUsers();
 }
 
 onMounted(async () => {
