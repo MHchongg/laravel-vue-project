@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 class AclService implements AclInterface
@@ -162,6 +163,73 @@ class AclService implements AclInterface
 
         return response()->json([
             'message' => 'Update role successfully',
+        ]);
+    }
+
+    public function permissions(Request $request): JsonResponse
+    {
+        $limit = (int) $request->query('limit');
+        $search = $request->query('name', '');
+
+        if ($limit) {
+            $permissions = Permission::select(['id', 'name', 'created_at', 'updated_at'])
+            ->orderBy('id')
+            ->where('name', 'ILIKE', "%{$search}%")
+            ->paginate($limit, ['*'], 'page');
+
+            $records = $permissions->items();
+            $total = $permissions->total();
+        }
+        else {
+            $validated = $request->validate([
+                'role_id' => ['required', 'integer', 'exists:roles,id']
+            ]);
+
+            $rolePermissions = Role::find($validated['role_id'])->permissions->pluck('name')->toArray();
+
+            $records = Permission::select(['id', 'name', 'created_at', 'updated_at'])
+                ->orderBy('id')
+                ->get()
+                ->map(function ($permission) use ($rolePermissions) {
+                    return [
+                        ...$permission->toArray(),
+                        'checked' => in_array($permission->name, $rolePermissions)
+                    ];
+                });
+
+            $total = count($records);
+        }
+
+        return response()->json([
+            'message' => 'Get all permissions successfully',
+            'data' => [
+                'records' => $records,
+                'total' => $total,
+            ]
+        ]);
+    }
+
+    public function updateRolePermissions(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'role_id' => ['required', 'integer', 'exists:roles,id'],
+            'permission_ids' => ['present', 'array'],
+            'permission_ids.*' => ['integer', 'exists:permissions,id']
+        ]);
+
+        Role::findOrFail($validated['role_id'])->syncPermissions($validated['permission_ids']);
+
+        return response()->json([
+            'message' => "Update role's permission successfully",
+        ]);
+    }
+
+    public function deleteRole(Role $role): JsonResponse
+    {
+        $role->delete();
+
+        return response()->json([
+            'message' => 'Delete role successfully'
         ]);
     }
 }

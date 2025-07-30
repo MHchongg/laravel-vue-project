@@ -24,11 +24,15 @@
                 <el-table-column align="center" label="Updated At" prop="updated_at" :formatter="dateColFormatter" show-overflow-tooltip></el-table-column>
                 <el-table-column align="center" label="Operation" width="350px">
                     <template #="{row}">
-                        <el-button type="primary" size="small" :icon="User">
+                        <el-button type="primary" size="small" :icon="User" @click="openRoleDrawer(row)">
                             Assign Permission
                         </el-button>
                         <el-button type="primary" size="small" :icon="EditPen" @click="openRoleDialog(1, row)">Edit</el-button>
-                        <el-button type="danger" size="small" :icon="Delete">Delete</el-button>
+                        <el-popconfirm :title="`Are you sure to delete ${row.name}`" width="260px" @confirm="confirmDeleteRole(row.id)">
+                            <template #reference>
+                                <el-button type="danger" size="small" :icon="Delete">Delete</el-button>
+                            </template>
+                        </el-popconfirm>
                     </template>
                 </el-table-column>
             </el-table>
@@ -57,6 +61,30 @@
                 <el-button type="primary" size="default" @click="confirmSubmitRoleDialogForm">Confirm</el-button>
             </template>
         </el-dialog>
+
+        <el-drawer v-model="roleDrawerVisible">
+            <template #header>
+                <h4>Assign Permission</h4>
+            </template>
+
+            <template #default>
+                <el-tree 
+                    :data="allPermissions"
+                    show-checkbox
+                    node-key="id"
+                    :default-checked-keys="allPermissions.filter(p => p.checked).map(p => p.id!)"
+                    :props="treeProps"
+                    ref="treeRef"
+                />
+            </template>
+
+            <template #footer>
+                <div style="flex: auto;">
+                    <el-button type="default" size="default" @click="roleDrawerVisible = false">Cancel</el-button>
+                    <el-button type="primary" size="default" @click="confirmUpdateRolePermissions">Confirm</el-button>
+                </div>
+            </template>
+        </el-drawer>
     </div>
 </template>
 
@@ -66,9 +94,9 @@ import { Delete, EditPen, Plus, User } from '@element-plus/icons-vue';
 import { onMounted, reactive, ref, nextTick } from 'vue';
 import aclRoleAPI from '@/api/acl/role';
 import notification from '@/utils/notification';
-import { RoleDetail } from '@/types/acl/role';
+import { Permission, RoleDetail } from '@/types/acl/role';
 import dayjs from 'dayjs';
-import { ElMessage, FormInstance, FormRules, TableColumnCtx } from 'element-plus';
+import { ElMessage, FormInstance, FormRules, TableColumnCtx, TreeInstance, TreeOptionProps } from 'element-plus';
 
 const pageNo = ref<number>(1);
 const pageSizes = ref<number>(10);
@@ -84,15 +112,32 @@ const rules: FormRules = {
         { min: 4, trigger: 'change' },
     ]
 };
+const roleDrawerVisible = ref<boolean>(false);
+const roleDrawerRoleID = ref<number>(0);
+const treeProps = ref<TreeOptionProps>({
+    label: 'name',
+});
+const treeRef = ref<TreeInstance>();
 const isCreate = ref<boolean>(true);
 
 const allRoles = ref<RoleDetail[]>([]);
+const allPermissions = ref<Permission[]>([]);
 
 const getAllRoles = async () => {
     try {
         const response = await aclRoleAPI.getAllRoles(pageNo.value, pageSizes.value, searchNameQuery.value);
         allRoles.value = response.data.records;
         total.value = response.data.total;
+    }
+    catch (error) {
+        notification.error(error);
+    }
+}
+
+const getAllPermissions = async () => {
+    try {
+        const response = await aclRoleAPI.getAllPermissions(undefined, undefined, undefined, roleDrawerRoleID.value);
+        allPermissions.value = response.data.records;
     }
     catch (error) {
         notification.error(error);
@@ -156,6 +201,49 @@ const confirmSubmitRoleDialogForm = async () => {
             }
         }
     });
+}
+
+const confirmUpdateRolePermissions = async () => {
+    try {
+        const permission_ids = treeRef.value?.getCheckedKeys();
+        const response = await aclRoleAPI.updateRolePermissions({ 
+            role_id: roleDrawerRoleID.value, permission_ids: permission_ids as number[]
+        });
+
+        roleDrawerVisible.value = false;
+
+        ElMessage({
+            type: 'success',
+            message: response.message
+        });
+    }
+    catch (error) {
+        notification.error(error);
+    }
+}
+
+const confirmDeleteRole = async (id: number) => {
+    try {
+        const response = await aclRoleAPI.deleteRole(id);
+
+        getAllRoles();
+
+        ElMessage({
+            type: 'success',
+            message: response.message,
+        });
+    }
+    catch (error) {
+        notification.error(error);
+    }
+}
+
+const openRoleDrawer = (data: RoleDetail) => {
+    roleDrawerVisible.value = true;
+    roleDrawerRoleID.value = data.id!;
+
+    getAllPermissions();
+
 }
 
 onMounted(() => {

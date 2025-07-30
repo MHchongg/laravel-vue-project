@@ -29,3 +29,32 @@ export interface AddRoleResponse {
 export interface UpdateRoleResponse {
     message: string,
 }
+
+export interface Permission {
+    id?: number,
+    name: string,
+    created_at?: Date | null,
+    updated_at?: Date | null,
+    checked?: boolean,
+}
+
+export interface GetAllPermissionsResponse {
+    message: string,
+    data: {
+        records: Permission[],
+        total: number,
+    }
+}
+
+export interface UpdateRolePermissionData {
+    role_id: number,
+    permission_ids: number[]
+}
+
+export interface UpdateRolePermissionResponse {
+    message: string
+}
+
+export interface DeleteRoleResponse {
+    message: string,
+}

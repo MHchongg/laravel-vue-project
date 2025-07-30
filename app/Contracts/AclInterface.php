@@ -4,11 +4,12 @@ namespace App\Contracts;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Spatie\Permission\Models\Role;
 
 interface AclInterface
 {
     /**
-     * Get all users
+     * Get users.
      * 
      * @param \Illuminate\Http\Request $request
      * @return JsonResponse
@@ -16,7 +17,7 @@ interface AclInterface
     public function users (Request $request): JsonResponse;
 
     /**
-     * Create a new user
+     * Create a new user.
      * @param \Illuminate\Http\Request $request
      * @return JsonResponse
      */
@@ -30,7 +31,7 @@ interface AclInterface
     public function updateUser (Request $request): JsonResponse;
 
     /**
-     * Get all roles.
+     * Get roles.
      * @param \Illuminate\Http\Request $request
      * @return JsonResponse
      */
@@ -58,9 +59,30 @@ interface AclInterface
     public function createRole (Request $request): JsonResponse;
 
     /**
-     * Update role's name
+     * Update role's name.
      * @param \Illuminate\Http\Request $request
      * @return JsonResponse
      */
     public function updateRole (Request $request): JsonResponse;
+
+    /**
+     * Get permissions.
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function permissions (Request $request): JsonResponse;
+
+    /**
+     * Update role's permissions
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function updateRolePermissions (Request $request): JsonResponse;
+
+    /**
+     * Delete a role by ID.
+     * @param \Spatie\Permission\Models\Role $role
+     * @return JsonResponse
+     */
+    public function deleteRole (Role $role): JsonResponse;
 }

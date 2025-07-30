@@ -56,6 +56,9 @@ Route::controller(AclController::class)->group(function() {
         Route::post('/acl/user/delete', 'deleteUsers');
         Route::post('/acl/role/create', 'createRole');
         Route::patch('/acl/role/update', 'updateRole');
+        Route::get('/acl/permissions', 'permissions');
+        Route::put('/acl/role/permissions/update', 'updateRolePermissions');
+        Route::delete('/acl/role/delete/{role}', 'deleteRole');
     });
 });
 

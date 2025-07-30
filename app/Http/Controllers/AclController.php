@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Contracts\AclInterface;
 use Illuminate\Http\Request;
+use Spatie\Permission\Models\Role;
 
 class AclController extends Controller
 {
@@ -52,5 +53,20 @@ class AclController extends Controller
     public function updateRole(Request $request)
     {
         return $this->aclService->updateRole($request);
+    }
+
+    public function permissions(Request $request)
+    {
+        return $this->aclService->permissions($request);
+    }
+
+    public function updateRolePermissions(Request $request)
+    {
+        return $this->aclService->updateRolePermissions($request);
+    }
+
+    public function deleteRole(Role $role)
+    {
+        return $this->aclService->deleteRole($role);
     }
 }
