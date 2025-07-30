@@ -53,6 +53,7 @@ Route::controller(AclController::class)->group(function() {
         Route::put('/acl/users/update', 'updateUser');
         Route::get('/acl/roles', 'roles');
         Route::put('/acl/user/role/update', 'updateUserRole');
+        Route::post('/acl/user/delete', 'deleteUsers');
     });
 });
 

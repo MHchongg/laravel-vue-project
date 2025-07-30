@@ -103,4 +103,18 @@ class AclService implements AclInterface
             'message' => 'Update user role successfully',
         ]);
     }
+
+    public function deleteUsers(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'user_ids' => ['required', 'array', 'min:1'],
+            'user_ids.*' => ['integer', 'exists:users,id'],
+        ]);
+
+        User::destroy($validated['user_ids']);
+
+        return response()->json([
+            'message' => 'Delete users successfully',
+        ]);
+    }
 }

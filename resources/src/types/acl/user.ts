@@ -15,3 +15,7 @@ export interface AddUserResponse {
 export interface UpdateUserResponse {
     message: string,
 }
+
+export interface DeleteUserResponse {
+    message: string,
+}

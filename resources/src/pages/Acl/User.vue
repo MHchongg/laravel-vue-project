@@ -15,9 +15,9 @@
 
         <el-card style="margin: 10px 0;">
             <el-button type="primary" size="default" @click="openDrawer(0)">Add</el-button>
-            <el-button type="danger" size="default">Delete rows</el-button>
+            <el-button type="danger" size="default" :disabled="selectedUserIDs.length <= 0" @click="confirmDeleteUser(selectedUserIDs)">Delete rows</el-button>
 
-            <el-table style="margin: 10px 0;" border :data="users">
+            <el-table style="margin: 10px 0;" border :data="users" @selection-change="selectUserChange">
                 <el-table-column type="selection" align="center"></el-table-column>
                 <el-table-column type="index" label="#" align="center"></el-table-column>
                 <el-table-column label="ID" align="center" prop="id" width="50px"></el-table-column>
@@ -30,7 +30,11 @@
                     <template #="{row, $index}">
                         <el-button type="primary" size="small" :icon="Avatar" @click="openRoleDrawer(row)">Assign Roles</el-button>
                         <el-button type="primary" size="small" :icon="EditPen" @click="openDrawer(1, row)">Edit</el-button>
-                        <el-button type="primary" size="small" :icon="DeleteFilled">Delete</el-button>
+                        <el-popconfirm :title="`Are you sure to delete ${row.name}?`" width="260px" @confirm="confirmDeleteUser([row.id])">
+                            <template #reference>
+                                <el-button type="primary" size="small" :icon="DeleteFilled">Delete</el-button>
+                            </template>
+                        </el-popconfirm>
                     </template>
                 </el-table-column>
             </el-table>
@@ -144,6 +148,7 @@ const userFormRules: FormRules = {
     ]
 };
 const userFormRef = ref<FormInstance>();
+const selectedUserIDs = ref<number[]>([]);
 
 const roleDrawer = ref<boolean>(false);
 const isCheckAll = ref<boolean>(false);
@@ -284,6 +289,26 @@ const confirmUpdateRole = async () => {
     catch (error) {
         notification.error(error);
     }
+}
+
+const confirmDeleteUser = async (ids: number[]) => {
+    try {
+        const response = await aclUserAPI.deleteUsers(ids);
+
+        ElMessage({
+            type: 'success',
+            message: response.message
+        });
+
+        getAllUsers();
+    }
+    catch (error) {
+        notification.error(error);
+    }
+}
+
+const selectUserChange = (value: User[]) => {
+    selectedUserIDs.value = value.map(user => user.id!);
 }
 
 onMounted(async () => {
