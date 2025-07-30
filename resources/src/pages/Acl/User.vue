@@ -172,7 +172,7 @@ const getAllUsers = async () => {
 const getAllRoles = async () => {
     try {
         const response = await aclRoleAPI.getAllRoles();
-        allRoles.value = response.data.roles;
+        allRoles.value = response.data.records;
     }
     catch (error) {
         notification.error(error)
@@ -273,7 +273,7 @@ const handleCheckedRolesChange = () => {
 
 const confirmUpdateRole = async () => {
     try {
-        const response = await aclRoleAPI.updateRole({ roles: checkedRoles.value, user_id: userForm.id! });
+        const response = await aclRoleAPI.updateUserRole({ roles: checkedRoles.value, user_id: userForm.id! });
 
         ElMessage({
             type: 'success',

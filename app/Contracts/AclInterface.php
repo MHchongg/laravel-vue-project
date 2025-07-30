@@ -49,4 +49,18 @@ interface AclInterface
      * @return JsonResponse
      */
     public function deleteUsers (Request $request): JsonResponse;
+
+    /**
+     * Create a new role.
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function createRole (Request $request): JsonResponse;
+
+    /**
+     * Update role's name
+     * @param \Illuminate\Http\Request $request
+     * @return JsonResponse
+     */
+    public function updateRole (Request $request): JsonResponse;
 }

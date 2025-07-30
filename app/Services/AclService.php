@@ -78,12 +78,28 @@ class AclService implements AclInterface
 
     public function roles(Request $request): JsonResponse
     {
-        $roles = Role::all(['id', 'name']);
+        $limit = (int) $request->query('limit');
+        $search = $request->query('name', '');
+
+        if ($limit) {
+            $roles = Role::select(['id', 'name', 'created_at', 'updated_at'])
+            ->orderBy('id')
+            ->where('name', 'ILIKE', "%{$search}%")
+            ->paginate($limit, ['*'], 'page');
+
+            $records = $roles->items();
+            $total = $roles->total();
+        }
+        else {
+            $records = Role::all(['id', 'name', 'created_at', 'updated_at']);
+            $total = count($records);
+        }
 
         return response()->json([
             'message' => 'Get all roles successfully',
             'data' => [
-                'roles' => $roles
+                'records' => $records,
+                'total' => $total,
             ]
         ]);
     }
@@ -117,6 +133,35 @@ class AclService implements AclInterface
 
         return response()->json([
             'message' => 'Delete users successfully',
+        ]);
+    }
+
+    public function createRole(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'min:4']
+        ]);
+
+        Role::create(['name' => $validated['name']]);
+
+        return response()->json([
+            'message' => 'Create new role successfully',
+        ]);
+    }
+
+    public function updateRole(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:roles,id'],
+            'name' => ['required', 'min:4'],
+        ]);
+
+        Role::find($validated['id'])->update([
+            'name' => $validated['name']
+        ]);
+
+        return response()->json([
+            'message' => 'Update role successfully',
         ]);
     }
 }

@@ -43,4 +43,14 @@ class AclController extends Controller
     {
         return $this->aclService->deleteUsers($request);
     }
+
+    public function createRole(Request $request)
+    {
+        return $this->aclService->createRole($request);
+    }
+
+    public function updateRole(Request $request)
+    {
+        return $this->aclService->updateRole($request);
+    }
 }
