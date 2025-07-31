@@ -18,7 +18,24 @@
         <div class="tabbar-right">
             <el-button size="small" :icon="Refresh" circle @click="refresh"></el-button>
             <el-button size="small" :icon="FullScreen" circle @click="toggleFullScreen"></el-button>
-            <el-button size="small" :icon="Setting" circle></el-button>
+            <el-popover
+                placement="bottom"
+                title="Theme Setting"
+                :width="300"
+                trigger="hover"
+            >
+                <el-form>
+                    <el-form-item label="Theme Color">
+                        <el-color-picker v-model="color" :predefine="predefineColors" show-alpha :teleported="false" @change="changeThemeColor" />
+                    </el-form-item>
+                    <el-form-item label="Dark Mode">
+                        <el-switch v-model="isDarkMode" :active-icon="Moon" :inactive-icon="Sunny" inline-prompt @change="switchMode" />
+                    </el-form-item>
+                </el-form>
+                <template #reference>
+                    <el-button size="small" :icon="Setting" circle></el-button>
+                </template>
+            </el-popover>
 
             <img src="@/assets/images/logo.jpg" alt="avatar" style="width: 24px; height: 24px; margin: 0 10px; border-radius: 50%;">
 
@@ -43,16 +60,36 @@
 
 <script lang="ts" setup>
 
-import { Expand, Fold, ArrowRight, Refresh, FullScreen, Setting, ArrowDown } from '@element-plus/icons-vue';
+import { Expand, Fold, ArrowRight, Refresh, FullScreen, Setting, ArrowDown, Moon, Sunny } from '@element-plus/icons-vue';
 import useSettingStore from '@/store/modules/setting';
 import useUserStore from '@/store/modules/user';
 import useAuthStore from '@/store/modules/auth';
 import router from '@/router';
 import notification from '@/utils/notification';
+import { ref } from 'vue';
 
 const settingStore = useSettingStore();
 const userStore = useUserStore();
 const authStore = useAuthStore();
+
+const isDarkMode = ref<boolean>(false);
+const color = ref('#409eff');
+const predefineColors = ref([
+  '#ff4500',
+  '#ff8c00',
+  '#ffd700',
+  '#90ee90',
+  '#00ced1',
+  '#1e90ff',
+  '#c71585',
+  'rgba(255, 69, 0, 0.68)',
+  'rgb(255, 120, 0)',
+  'hsv(51, 100, 98)',
+  'hsva(120, 40, 94, 0.5)',
+  'hsl(181, 100%, 37%)',
+  'hsla(209, 100%, 56%, 0.73)',
+  '#c7158577',
+]);
 
 const toggleTabbar = () => {
     settingStore.isCollapse = !settingStore.isCollapse;
@@ -79,6 +116,17 @@ const logout = async () => {
     }
 }
 
+const switchMode = () => {
+    const html = document.documentElement;
+
+    isDarkMode.value ? html.className = "dark" : html.className = "";
+}
+
+const changeThemeColor = () => {
+    const html = document.documentElement;
+    html.style.setProperty('--el-color-primary', color.value);
+}
+
 </script>
 
 <style lang="scss" scoped>
@@ -88,7 +136,6 @@ const logout = async () => {
     height: 100%;
     display: flex;
     justify-content: space-between;
-    background-image: linear-gradient(to right, white, whitesmoke, white);
     box-shadow: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
 
     .tabbar-left {
