@@ -14,12 +14,11 @@ class UserService implements UserInterface
 
         return response()->json([
             'message' => 'Get user successfully',
-            'user' => array_merge(
-                $user->only(['id', 'name', 'email', 'created_at', 'updated_at']),
-                [
-                    'roles' => $user->roles->map->only(['id', 'name'])
-                ]
-            ),
+            'user' => [
+                ...$user->only(['id', 'name', 'email', 'created_at', 'updated_at']),
+                'roles' => $user->roles->map->only(['id', 'name']),
+                'permissions' => $user->getAllPermissions()->pluck('name'),
+            ],
         ]);
     }
 }

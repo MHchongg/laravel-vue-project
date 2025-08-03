@@ -67,9 +67,8 @@ const login = async () => {
 
             try {
                 await authStore.login(loginForm);
-                const routeName = router.currentRoute.value.query?.redirect || 'Home'
 
-                router.push({ name: routeName as string });
+                router.push({ name: 'Home' });
                 ElNotification({
                     type: 'success',
                     message: 'Login successfully',

@@ -7,4 +7,4 @@ import router from './router';
 import pinia from './store';
 import App from './App.vue';
 
-createApp(App).use(ElementPlus).use(pinia).use(router).mount('#app');
+createApp(App).use(ElementPlus).use(router).use(pinia).mount('#app');

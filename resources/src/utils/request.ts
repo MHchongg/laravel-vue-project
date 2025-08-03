@@ -35,7 +35,7 @@ request.interceptors.response.use((response) => {
                 callback: () => {
                     resetAllStores();
                     removeToken();
-                    router.push({ name: 'Login', query: { redirect: router.currentRoute.value.name as string } });
+                    router.push({ name: 'Login' });
                 }
             });
 

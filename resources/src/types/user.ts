@@ -10,6 +10,7 @@ export interface User {
     created_at?: Date | null,
     updated_at?: Date | null,
     roles?: Role[],
+    permissions?: string[],
 }
 
 export interface UserState {
