@@ -10,6 +10,7 @@ const notification = {
             });
         }
         else {
+            console.error(error);
             ElNotification({
                 type: 'error',
                 message: 'Unexpected error',
