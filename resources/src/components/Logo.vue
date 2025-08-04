@@ -1,6 +1,6 @@
 <template>
     <div class="logo">
-        <img src="../../../public/MH.ico" alt="logo">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRZTp-Ojik8xQqnqAd6cUwe2EnkdBRz4Tgd3w&s" alt="logo">
         <p>Laravel Vue Project</p>
     </div>
 </template>

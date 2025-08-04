@@ -2,7 +2,7 @@
     <div>
         <el-card>
             <div class="box">
-                <img src="@/assets/images/logo.jpg" alt="" class="avatar">
+                <img src="https://cdn.dribbble.com/userupload/10981129/file/original-053ba8727197c4297c92fa13ac01ffb2.gif" alt="" class="avatar">
                 <div class="bottom">
                     <h3 class="title">Welcome Back {{ userStore.user.name }}</h3>
                     <p class="sub-title">Laravel Vue Project</p>

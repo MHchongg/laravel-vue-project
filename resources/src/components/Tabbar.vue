@@ -37,7 +37,7 @@
                 </template>
             </el-popover>
 
-            <img src="@/assets/images/logo.jpg" alt="avatar" style="width: 24px; height: 24px; margin: 0 10px; border-radius: 50%;">
+            <img src="https://cdn.dribbble.com/userupload/10981129/file/original-053ba8727197c4297c92fa13ac01ffb2.gif" alt="avatar" style="width: 24px; height: 24px; margin: 0 10px; border-radius: 50%;">
 
             <el-dropdown>
                 <span class="el-dropdown-link">

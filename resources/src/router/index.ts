@@ -3,7 +3,6 @@ import { HomeFilled, Menu, Monitor, Lock, UserFilled, Avatar, Management, Shop, 
 import useUserStore from "@/store/modules/user";
 import nProgress from "nprogress";
 import { getToken } from "@/utils/token";
-import notification from "@/utils/notification";
 
 const router = createRouter({
     history: createWebHistory(),
@@ -15,11 +14,6 @@ const router = createRouter({
             meta: {
                 title: 'Login',
             },
-            beforeEnter: async (to, from, next) => {
-                const token = getToken();
-
-                token ? next({ name: 'Layout' }) : next();
-            }
         },
         {
             name: 'Layout',
@@ -49,6 +43,7 @@ const router = createRouter({
                         title: 'Statistic Screen',
                         icon: Monitor,
                         useLayout: false,
+                        permissionName: 'view_statistics',
                     }
                 },
                 {
@@ -68,6 +63,7 @@ const router = createRouter({
                             meta: {
                                 title: 'User Management',
                                 icon: UserFilled,
+                                permissionName: 'manage_users',
                             }
                         },
                         {
@@ -77,6 +73,7 @@ const router = createRouter({
                             meta: {
                                 title: 'Role Management',
                                 icon: Avatar,
+                                permissionName: 'manage_roles',
                             }
                         },
                         {
@@ -86,6 +83,7 @@ const router = createRouter({
                             meta: {
                                 title: 'Permission Management',
                                 icon: Management,
+                                permissionName: 'manage_permissions',
                             }
                         },
                     ]
@@ -107,6 +105,7 @@ const router = createRouter({
                             meta: {
                                 title: 'Trademark Management',
                                 icon: Shop,
+                                permissionName: 'manage_trademarks',
                             }
                         },
                         {
@@ -116,6 +115,7 @@ const router = createRouter({
                             meta: {
                                 title: 'Attribute Management',
                                 icon: Help,
+                                permissionName: 'manage_attributes',
                             }
                         },
                         {
@@ -125,6 +125,7 @@ const router = createRouter({
                             meta: {
                                 title: 'SPU Management',
                                 icon: Coin,
+                                permissionName: 'manage_spu',
                             }
                         },
                         {
@@ -134,30 +135,12 @@ const router = createRouter({
                             meta: {
                                 title: 'SKU Management',
                                 icon: TakeawayBox,
+                                permissionName: 'manage_spu',
                             }
                         },
                     ],
                 },
             ],
-            beforeEnter: async (to, from, next) => {
-                const userStore = useUserStore();
-                const token = getToken();
-
-                if (token) {
-                    try {
-                        await userStore.getUser();
-                        next();
-                    }
-                    catch (error) {
-                        notification.error(error);
-
-                        next({ name: 'Login' });
-                    }
-                }
-                else {
-                    next({ name: 'Login' });
-                }
-            }
         },
         {
             path: '/:pathMatch(.*)*',
@@ -175,9 +158,51 @@ const router = createRouter({
     }
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
     document.title = `Laravel Vue Porject - ${to.meta.title}`;
     nProgress.start();
+
+    const userStore = useUserStore();
+    const token = getToken();
+
+    if (to.name === 'Login') {
+        token ? next({ name: 'Layout' }) : next();
+        return;
+    }
+
+    // Layout route and its children need to be authenticated
+    if (to.matched.some(r => r.name === 'Layout')) {
+        try {
+            if (token) {
+                if (!userStore.user.id) {
+                    await userStore.getUser();
+                }
+
+                if (to.meta.permissionName) {
+                    if (userStore.user.permissions?.includes(to.meta.permissionName as string)) {
+                        next();
+                        return;
+                    }
+                    else {
+                        next({ name: 'Home' });
+                        return;
+                    }
+                }
+                else {
+                    next();
+                    return;
+                }
+            }
+            else {
+                throw new Error();
+            }
+        }
+        catch (error) {
+            next({ name: 'Login' });
+            return;
+        }
+    }
+
     next();
 });
 
